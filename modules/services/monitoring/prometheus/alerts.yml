@@ -252,13 +252,24 @@ groups:
           description: "Caddy renewal is failing. Check `journalctl -u caddy`."
 
       - alert: SystemdUnitFailed
-        expr: node_systemd_unit_state{state="failed"} == 1
+        # Units with their own critical alert below are left out
+        expr: node_systemd_unit_state{state="failed", name!="dav-radicale-backup.service"} == 1
         for: 5m
         labels:
           severity: warning
         annotations:
           summary: "systemd unit {{ $labels.name }} failed"
           description: "Run `systemctl status {{ $labels.name }}`."
+
+      - alert: RadicaleBackupFailed
+        # Failed until the next hourly run succeeds
+        expr: node_systemd_unit_state{name="dav-radicale-backup.service", state="failed"} == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Radicale git backup failed"
+          description: "Calendars and contacts are not being committed. Run `just logs dav-radicale-backup`."
 
       - alert: ContainerNotRunning
         # 2 = running
