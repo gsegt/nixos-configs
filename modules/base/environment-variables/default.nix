@@ -16,7 +16,7 @@ in
       XDG_STATE_HOME = "$HOME/.local/state";
 
       # Not officially in the specification
-      XDG_BIN_HOME = "$HOME/.local/bin"; # Path is extended in the fish shell init to avoid conflicts with multiple PATH definitions
+      XDG_BIN_HOME = "$HOME/.local/bin"; # Path is extended in the shell init to avoid conflicts with multiple PATH definitions
     };
 
     # Directories are created with default permissions and ownership with no cleanup timer
