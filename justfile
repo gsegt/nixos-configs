@@ -119,7 +119,7 @@ deploy-server:
         echo "warning: uncommitted changes are built, but files mounted from the server's checkout will not include them" >&2
     fi
     echo "Pulling /etc/nixos on {{ server }}..." >&2
-    ssh {{ server }} -- git -C /etc/nixos pull --ff-only
+    ssh {{ server }} -- git -C /etc/nixos pull --rebase
     local_head=$(git rev-parse HEAD)
     server_head=$(ssh {{ server }} -- git -C /etc/nixos rev-parse HEAD)
     if [[ "$local_head" != "$server_head" ]]; then
