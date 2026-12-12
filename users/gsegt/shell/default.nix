@@ -83,8 +83,10 @@ in
         bindkey '^[[Z' reverse-menu-complete
 
         # Keys fish binds that zsh leaves out
-        bindkey '^[[H' beginning-of-line
-        bindkey '^[[F' end-of-line
+        # Home / End depend on the terminal: normal mode, application mode (set by /etc/zinputrc), Linux console
+        for seq in '^[[H' '^[OH' '^[[1~'; do bindkey $seq beginning-of-line; done
+        for seq in '^[[F' '^[OF' '^[[4~'; do bindkey $seq end-of-line; done
+        unset seq
         bindkey '^[[3~' delete-char
         bindkey '^[[1;5C' forward-word
         bindkey '^[[1;5D' backward-word
