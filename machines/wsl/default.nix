@@ -28,6 +28,12 @@
     nvd
   ];
 
+  # systemd detects WSL as a container, and upstream's fstrim units skip containers
+  # (ConditionVirtualization=!container), so the weekly trim never runs. Clear the condition
+  # so freed blocks are released to the VHDX and it can be compacted or shrink when sparse.
+  systemd.timers.fstrim.unitConfig.ConditionVirtualization = "";
+  systemd.services.fstrim.unitConfig.ConditionVirtualization = "";
+
   programs.nh = {
     enable = true;
     flake = "/etc/nixos";
