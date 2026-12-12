@@ -35,8 +35,5 @@ in
         ];
       }
     ) config.virtualisation.oci-containers.containers;
-
-    # Enable container name DNS for all Podman networks.
-    networking.firewall.interfaces.${cfg.podmanInterfaces}.allowedUDPPorts = [ 53 ];
   };
 }

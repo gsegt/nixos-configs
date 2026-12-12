@@ -20,9 +20,9 @@
       url = "github:opencloud-eu/opencloud-compose";
       flake = false;
     };
-    nixpkgs-server.url = "github:NixOS/nixpkgs/nixos-26.05-small";
+    nixpkgs-server.url = "github:NixOS/nixpkgs/nixos-26.11-small";
     home-manager-server = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs-server";
     };
   };
