@@ -6,15 +6,15 @@ name: &name photos
 services:
   immich-server:
     container_name: photos-immich-server
-    image: ghcr.io/immich-app/immich-server:release
-    extends:
-      file: /etc/nixos/modules/services/photos/hwaccel.transcoding.yml
-      service: vaapi
+    image: ghcr.io/immich-app/immich-server:v4
     pull_policy: *pull_policy
     restart: *restart
     volumes:
       - /media/external/data-vault/services/photos/immich-server/data:/data
+      - immich-cache:/cache
       - /etc/localtime:/etc/localtime:ro
+    devices:
+      - /dev/dri:/dev/dri
     environment:
       TZ: Europe/Paris
       DB_USERNAME: postgres
@@ -32,14 +32,13 @@ services:
 
   immich-machine-learning:
     container_name: photos-immich-machine-learning
-    image: ghcr.io/immich-app/immich-machine-learning:release-openvino
-    extends:
-      file: /etc/nixos/modules/services/photos/hwaccel.ml.yml
-      service: openvino
+    image: ghcr.io/immich-app/immich-machine-learning:v4-openvino
     pull_policy: *pull_policy
     restart: *restart
     volumes:
       - model-cache:/cache
+    devices:
+      - /dev/dri:/dev/dri
     healthcheck:
       disable: false
     labels:
@@ -47,7 +46,7 @@ services:
 
   redis:
     container_name: photos-redis
-    image: docker.io/valkey/valkey:9@sha256:c123e3715db63d06d4ad6964884037aa0d5d4d703939b9929954112889708e1d
+    image: docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
     pull_policy: *pull_policy
     restart: *restart
     healthcheck:
@@ -55,13 +54,14 @@ services:
 
   database:
     container_name: photos-postgres
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     pull_policy: *pull_policy
     restart: *restart
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: immich
       POSTGRES_INITDB_ARGS: --data-checksums
+      DB_STORAGE_TYPE: SSD
     volumes:
       - /media/external/data-vault/services/photos/postgres/data:/var/lib/postgresql/data
     shm_size: 128mb
@@ -71,6 +71,8 @@ services:
       - compose2nix.settings.sops.secrets=photos/postgres/env
 
 volumes:
+  immich-cache:
+    name: photos-immich-server-cache
   model-cache:
     name: photos-immich-machine-learning-model-cache
 
