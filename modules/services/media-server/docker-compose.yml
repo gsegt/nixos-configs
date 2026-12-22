@@ -127,6 +127,7 @@ services:
     environment:
       <<: *environment
       QBT_WEB_SERVER: true
+      QBT_HOST: 0.0.0.0
       QBT_PORT: 8181
     volumes:
       - *torrents

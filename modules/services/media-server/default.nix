@@ -395,6 +395,8 @@ in
       environment = {
         "PGID" = toString gid;
         "PUID" = toString uid;
+        # Bind to all interfaces: qbit_manage only defaults to 0.0.0.0 when it detects Docker, which fails under podman, so it listens on loopback.
+        "QBT_HOST" = "0.0.0.0";
         "QBT_PORT" = "${toString qbit_manage_port}";
         "QBT_WEB_SERVER" = "true";
         "TZ" = timezone;
