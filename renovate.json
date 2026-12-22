@@ -1,0 +1,140 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "timezone": "Europe/Paris",
+  "semanticCommits": "enabled",
+  "semanticCommitScope": "{{parentDir}}",
+  "nix": {
+    "enabled": true,
+    "lockFileMaintenance": {
+      "enabled": true,
+      "schedule": ["before 6am on sunday"],
+      "commitMessagePrefix": "feat(flake)!:",
+      "commitMessageAction": "update to latest version"
+    }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Container images in the Nix modules. The docker-compose.yml files are handled by the built-in manager",
+      "managerFilePatterns": ["/^modules/services/[^/]+/default\\.nix$/"],
+      "matchStrings": [
+        "image\\s*=\\s*\"(?<depName>[^:\"\\s]+):(?<currentValue>[^@\"\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})\""
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "LinuxServer mods, in both the Nix and compose files",
+      "managerFilePatterns": ["/^modules/services/[^/]+/(default\\.nix|docker-compose\\.yml)$/"],
+      "matchStrings": [
+        "DOCKER_MODS\"?\\s*[=:]\\s*\"?(?<depName>[^:\"\\s]+):(?<currentValue>[^@\"\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Container images: `feat(<service>)`, with short titles to fit commitlint's 100 characters",
+      "matchDatasources": ["docker"],
+      "semanticCommitType": "feat",
+      "commitMessageTopic": "{{{replace '^[^/]+\\.[^/]+/' '' depName}}}"
+    },
+    {
+      "description": "Patches and rebuilds of the same version are fixes",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["patch", "digest", "pin", "pinDigest"],
+      "semanticCommitType": "fix"
+    },
+    {
+      "description": "Major versions wait for approval on the Dependency Dashboard",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Major versions are breaking changes",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["major"],
+      "commitMessagePrefix": "feat({{parentDir}})!:",
+      "commitMessageAction": "update"
+    },
+    {
+      "description": "CI tools",
+      "matchManagers": ["github-actions", "npm"],
+      "semanticCommitType": "ci",
+      "semanticCommitScope": null
+    },
+    {
+      "description": "A new NixOS release needs the matching home-manager release, so do it by hand",
+      "matchManagers": ["nix"],
+      "matchUpdateTypes": ["major", "minor"],
+      "enabled": false
+    },
+    {
+      "description": "The immich server and machine learning must run the same version",
+      "matchPackageNames": ["ghcr.io/immich-app/immich-server", "ghcr.io/immich-app/immich-machine-learning"],
+      "groupName": "immich",
+      "prBodyNotes": [
+        "Read the [release notes](https://github.com/immich-app/immich/releases) and wait a few days: fixes often follow quickly. Check whether they ask for another `immich-app/postgres` or `valkey` image."
+      ]
+    },
+    {
+      "description": "Let early fixes land first. Needs release dates, which only Docker Hub provides",
+      "matchPackageNames": ["docker.io/vaultwarden/server", "docker.io/kozea/radicale"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "A new PostgreSQL major version needs a manual data migration. Change the immich image only when its release notes say so",
+      "matchPackageNames": ["docker.io/library/postgres", "ghcr.io/immich-app/postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "matchPackageNames": ["docker.io/opencloudeu/opencloud-rolling"],
+      "prBodyNotes": [
+        "Compare with the default tag in the [opencloud-compose](https://github.com/opencloud-eu/opencloud-compose) revision in `flake.lock`."
+      ]
+    },
+    {
+      "description": "LinuxServer rebuilds its images about weekly: one PR a week for all of them",
+      "matchPackageNames": ["lscr.io/linuxserver/**", "linuxserver/mods"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "linuxserver images",
+      "schedule": ["before 6am on sunday"]
+    },
+    {
+      "description": "Tags that move with every build",
+      "matchDatasources": ["docker"],
+      "matchCurrentValue": "/^(develop|latest)$/",
+      "schedule": ["before 6am on sunday"]
+    },
+    {
+      "description": "LinuxServer tags: <version>-ls<build>",
+      "matchPackageNames": [
+        "lscr.io/linuxserver/bazarr",
+        "lscr.io/linuxserver/jellyfin",
+        "lscr.io/linuxserver/qbittorrent"
+      ],
+      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?(?:ubu\\d+|_v[\\d.]+)?-ls(?<build>\\d+)$"
+    },
+    {
+      "description": "LinuxServer tags with a four-part version",
+      "matchPackageNames": [
+        "lscr.io/linuxserver/prowlarr",
+        "lscr.io/linuxserver/radarr",
+        "lscr.io/linuxserver/sonarr"
+      ],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-ls(?<revision>\\d+)$"
+    },
+    {
+      "description": "The build counter restarted: ls325 to ls329 are older than ls1. Remove once past this version",
+      "matchPackageNames": ["lscr.io/linuxserver/sonarr"],
+      "allowedVersions": "!/^4\\.0\\.20\\.3014-ls3\\d\\d$/"
+    }
+  ]
+}
