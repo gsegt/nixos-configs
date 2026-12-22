@@ -110,7 +110,7 @@ in
 
     # Containers
     virtualisation.oci-containers.containers."media-server-bazarr" = {
-      image = "lscr.io/linuxserver/bazarr:latest";
+      image = "lscr.io/linuxserver/bazarr:v1.6.3-ls377@sha256:eadd15749fabef3d6a8e4c65488bf71ee4df82e16c8bc7a030abedb0078d3fdb";
       environment = {
         "PGID" = toString gid;
         "PUID" = toString uid;
@@ -123,9 +123,6 @@ in
       ports = [
         "${toString bazarr_port}:6767/tcp"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=bazarr"
@@ -155,7 +152,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-clonarr" = {
-      image = "ghcr.io/prophetse7en/clonarr:latest";
+      image = "ghcr.io/prophetse7en/clonarr:v3.7.0@sha256:821c8f5dc29ed06db9520eb3553d214968ff40ebc4ba08a175f9a87a55723805";
       environment = {
         "PGID" = toString gid;
         "PUID" = toString uid;
@@ -167,9 +164,6 @@ in
       ports = [
         "${toString clonarr_port}:6060/tcp"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=clonarr"
@@ -199,7 +193,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-filebrowser" = {
-      image = "docker.io/filebrowser/filebrowser:s6";
+      image = "docker.io/filebrowser/filebrowser:v2.63.23-s6@sha256:ee4ac79e52966a5f6247f99c7d667c1debfb277a3a61ab829f505aa8f4c74b21";
       environment = {
         "PGID" = toString gid;
         "PUID" = toString uid;
@@ -212,9 +206,6 @@ in
       ports = [
         "${toString filebrowser_port}:80/tcp"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=filebrowser"
@@ -244,7 +235,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-gluetun" = {
-      image = "docker.io/qmcgaw/gluetun:v3";
+      image = "docker.io/qmcgaw/gluetun:v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027";
       environment = {
         "FIREWALL_VPN_INPUT_PORTS" = toString gluetun_vpn_open_port;
         "PGID" = toString gid;
@@ -266,7 +257,6 @@ in
       ];
       labels = {
         "compose2nix.settings.sops.secrets" = "media-server/gluetun/env";
-        "io.containers.autoupdate" = "registry";
       };
       log-driver = "journald";
       extraOptions = [
@@ -300,7 +290,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-jellyfin" = {
-      image = "lscr.io/linuxserver/jellyfin:latest";
+      image = "lscr.io/linuxserver/jellyfin:12.4ubu2604-ls64@sha256:56ebae1f05cf14eee21da9321bc7e00f68c3522ac47091adb38b6104182710b9";
       environment = {
         "DOCKER_MODS" = "linuxserver/mods:jellyfin-opencl-intel";
         "PGID" = toString gid;
@@ -314,9 +304,6 @@ in
       ports = [
         "${toString jellyfin_port}:8096/tcp"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--device=/dev/dri:/dev/dri:rwm"
@@ -347,7 +334,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-prowlarr" = {
-      image = "lscr.io/linuxserver/prowlarr:latest";
+      image = "lscr.io/linuxserver/prowlarr:3.2.1.5871-ls174@sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f";
       environment = {
         "PGID" = toString gid;
         "PUID" = toString uid;
@@ -359,9 +346,6 @@ in
       ports = [
         "${toString prowlarr_port}:9696/tcp"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=prowlarr"
@@ -391,7 +375,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-qbit-manage" = {
-      image = "ghcr.io/stuffanthings/qbit_manage:develop";
+      image = "ghcr.io/stuffanthings/qbit_manage:develop@sha256:d5503bbe0ef55d371e2c03b15d7675fec7f0fe38c19b366bd63a077722a2f05b";
       environment = {
         "PGID" = toString gid;
         "PUID" = toString uid;
@@ -409,9 +393,6 @@ in
       ports = [
         "${toString qbit_manage_port}:${toString qbit_manage_port}/tcp"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=qbit-manage"
@@ -441,7 +422,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-qbittorrent" = {
-      image = "lscr.io/linuxserver/qbittorrent:latest";
+      image = "lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls495@sha256:af8cc154ff9011302b023e3e9b62366e6c5abaadacb9cbb18b8c346a2802835e";
       environment = {
         "DOCKER_MODS" = "ghcr.io/vuetorrent/vuetorrent-lsio-mod:latest";
         "PGID" = toString gid;
@@ -454,9 +435,6 @@ in
         "${torrents_dir}:/data/torrents:rw"
         "${qbittorrent_config_dir}:/config:rw"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       dependsOn = [
         "media-server-gluetun"
       ];
@@ -482,7 +460,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-radarr" = {
-      image = "lscr.io/linuxserver/radarr:latest";
+      image = "lscr.io/linuxserver/radarr:7.0.3.10918-ls331@sha256:07d984c203ea7f124d7382cf8155b3a84737f2d7877447259c9d20b69702d994";
       environment = {
         "PGID" = toString gid;
         "PUID" = toString uid;
@@ -495,9 +473,6 @@ in
       ports = [
         "${toString radarr_port}:7878/tcp"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=radarr"
@@ -527,7 +502,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-seerr" = {
-      image = "docker.io/seerr/seerr:latest";
+      image = "docker.io/seerr/seerr:v3.5.2@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2";
       environment = {
         "TZ" = timezone;
       };
@@ -537,9 +512,6 @@ in
       ports = [
         "${toString seerr_port}:5055/tcp"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=seerr"
@@ -569,7 +541,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-sonarr" = {
-      image = "lscr.io/linuxserver/sonarr:latest";
+      image = "lscr.io/linuxserver/sonarr:4.0.20.3014-ls10@sha256:cc6192b35a9e29b784f7ea5f5d0aed048efbecc31289283c502814c51cb56ec7";
       environment = {
         "PGID" = toString gid;
         "PUID" = toString uid;
@@ -582,9 +554,6 @@ in
       ports = [
         "${toString sonarr_port}:8989/tcp"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=sonarr"
