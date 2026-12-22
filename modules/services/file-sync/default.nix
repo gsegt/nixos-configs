@@ -51,7 +51,7 @@ in
 
     # Containers
     virtualisation.oci-containers.containers."file-sync-syncthing" = {
-      image = "docker.io/syncthing/syncthing:latest";
+      image = "docker.io/syncthing/syncthing:2.2.0@sha256:49a99e4b6c1304ecd7b726a0fc04c6481a51aa47b5b1cecfb7b595f2ef4f9078";
       environment = {
         "PGID" = toString syncthing_gid;
         "PUID" = toString syncthing_uid;
@@ -67,9 +67,6 @@ in
         "${toString syncthing_sync_port}:22000/tcp"
         "${toString syncthing_sync_port}:22000/udp"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=syncthing"

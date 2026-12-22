@@ -11,15 +11,13 @@
 # folder in the GUI); config and database are in /var/syncthing/config.
 
 x-restart: &restart unless-stopped
-x-pull_policy: &pull_policy always
 
 name: &name file-sync
 
 services:
   syncthing:
     container_name: file-sync-syncthing
-    image: docker.io/syncthing/syncthing:latest
-    pull_policy: *pull_policy
+    image: docker.io/syncthing/syncthing:2.2.0@sha256:49a99e4b6c1304ecd7b726a0fc04c6481a51aa47b5b1cecfb7b595f2ef4f9078
     restart: *restart
     environment:
       PUID: 1000
@@ -34,8 +32,6 @@ services:
       - 8384:8384
       - 22000:22000/tcp
       - 22000:22000/udp
-    labels:
-      - io.containers.autoupdate=registry
 
 networks:
   default:
