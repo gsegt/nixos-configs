@@ -102,14 +102,11 @@ in
 
     # Containers
     virtualisation.oci-containers.containers."monitoring-blackbox-exporter" = {
-      image = "docker.io/prom/blackbox-exporter:latest";
+      image = "docker.io/prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e";
       volumes = [
         "${blackbox_ref_dir}/blackbox.yml:/etc/blackbox_exporter/config.yml:ro"
       ];
       cmd = [ "--config.file=/etc/blackbox_exporter/config.yml" ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=blackbox-exporter"
@@ -135,7 +132,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."monitoring-grafana" = {
-      image = "docker.io/grafana/grafana:latest";
+      image = "docker.io/grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7";
       environment = {
         "GF_SECURITY_ADMIN_USER" = "admin";
       };
@@ -152,7 +149,6 @@ in
       ];
       labels = {
         "compose2nix.settings.sops.secrets" = "monitoring/grafana/env";
-        "io.containers.autoupdate" = "registry";
       };
       log-driver = "journald";
       extraOptions = [
@@ -179,7 +175,7 @@ in
     };
     virtualisation.oci-containers.containers."monitoring-podman-exporter" = {
       # v1.x supports Podman 5; v2 (`latest`) requires Podman 6
-      image = "quay.io/navidys/prometheus-podman-exporter:v1.21.2";
+      image = "quay.io/navidys/prometheus-podman-exporter:v1.21.2@sha256:b32899364b6761e2f4f496f110f2bc91a6cbab064f737c19efff200f7f3a25bf";
       environment = {
         "CONTAINER_HOST" = "unix:///run/podman/podman.sock";
       };
@@ -187,9 +183,6 @@ in
         "/run/podman/podman.sock:/run/podman/podman.sock:ro"
       ];
       cmd = [ "--collector.enhance-metrics" ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       user = "root";
       log-driver = "journald";
       extraOptions = [
@@ -215,7 +208,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."monitoring-prometheus" = {
-      image = "docker.io/prom/prometheus:latest";
+      image = "docker.io/prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c";
       volumes = [
         "${prometheus_ref_dir}:/etc/prometheus:rw"
         "monitoring-prometheus-data:/prometheus:rw"
@@ -229,9 +222,6 @@ in
         # Links in alert emails point here instead of the container id
         "--web.external-url=http://${config.modules.base.ipAddress}:${toString prometheus_port}"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=prometheus"
@@ -264,7 +254,7 @@ in
     };
 
     virtualisation.oci-containers.containers."monitoring-alertmanager" = {
-      image = "docker.io/prom/alertmanager:latest";
+      image = "docker.io/prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36";
       volumes = [
         "${alertmanager_ref_dir}/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"
         "monitoring-alertmanager-data:/alertmanager:rw"
@@ -284,9 +274,6 @@ in
         "--storage.path=/alertmanager"
         "--web.external-url=http://${config.modules.base.ipAddress}:${toString alertmanager_port}"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=alertmanager"
