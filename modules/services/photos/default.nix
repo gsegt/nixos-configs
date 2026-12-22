@@ -52,13 +52,10 @@ in
 
     # Containers
     virtualisation.oci-containers.containers."photos-immich-machine-learning" = {
-      image = "ghcr.io/immich-app/immich-machine-learning:v4-openvino";
+      image = "ghcr.io/immich-app/immich-machine-learning:v4.0.1-openvino@sha256:c2134c95f5c721825a799852f27be7399bbb3fe84744425dc24ee9c998017ff4";
       volumes = [
         "photos-immich-machine-learning-model-cache:/cache:rw"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--device=/dev/dri:/dev/dri:rwm"
@@ -87,7 +84,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."photos-immich-server" = {
-      image = "ghcr.io/immich-app/immich-server:v4";
+      image = "ghcr.io/immich-app/immich-server:v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907";
       environment = {
         "DB_DATABASE_NAME" = "immich";
         "DB_USERNAME" = "postgres";
@@ -106,7 +103,6 @@ in
       ];
       labels = {
         "compose2nix.settings.sops.secrets" = "photos/immich-server/env";
-        "io.containers.autoupdate" = "registry";
       };
       dependsOn = [
         "photos-postgres"
@@ -145,7 +141,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."photos-postgres" = {
-      image = "ghcr.io/immich-app/postgres:19-vectorchord1.5.0";
+      image = "ghcr.io/immich-app/postgres:19-vectorchord1.5.0-pgvector0.8.7@sha256:a1c18549fff597b92a7b7dbe25aac3f0a284195b2ca49d89a5fb15a1a226e0c3";
       environment = {
         "DB_STORAGE_TYPE" = "SSD";
         "POSTGRES_DB" = "immich";
@@ -192,7 +188,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."photos-redis" = {
-      image = "docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7";
+      image = "docker.io/valkey/valkey:9.1.3@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7";
       log-driver = "journald";
       extraOptions = [
         "--health-cmd=redis-cli ping || exit 1"
