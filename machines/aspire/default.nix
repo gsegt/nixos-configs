@@ -105,6 +105,7 @@ in
       "/media/external/data-vault/private" = "data-vault/private";
       ${baseServicesDir} = "data-vault/services";
     };
+    snapshots = [ "data-vault/services" ];
     smbShares = {
       data_vault_private = "/media/external/data-vault/private";
       data_vault_services = baseServicesDir;

@@ -38,6 +38,7 @@ NixOS configurations for all my systems.
       - [3.2.3. Activate SOPS-Nix](#323-activate-sops-nix)
       - [3.2.4. Install the system](#324-install-the-system)
       - [3.2.5. Post Install](#325-post-install)
+  - [4. Restoring a service from a snapshot](#4-restoring-a-service-from-a-snapshot)
 
 ## 1. Repository Architecture Overview
 
@@ -265,3 +266,22 @@ Follow the steps at [3.1.5. Activate SOPS-Nix](#315-activate-sops-nix)
 
 1. Run `cp -v /home/nixos/.ssh/github ~/.ssh/github` to copy the private key
 2. Run `sudo rm -rv /home/nixos` to remove the old user folder
+
+## 4. Restoring a service from a snapshot
+
+The server snapshots `data-vault/services` hourly, daily and at every deploy, and keeps the snapshots for up to 14 days (see `modules/storage/zfs`). They are on the same pool as the data, so they undo a bad update but do not replace a backup.
+
+All services share this dataset, so do not use `zfs rollback`: it would revert every service. Copy the folder of one service back instead, e.g. for `photos`, on the server:
+
+1. Run `sudo systemctl stop podman-compose-photos-root.target` to stop its containers
+2. Run `sudo zfs snapshot data-vault/services@deploy-before-restore` to be able to undo the restore (pruned like the deploy snapshots)
+3. Run `zfs list -t snapshot -o name,creation data-vault/services` to choose a snapshot. `deploy-*` ones are taken while the updated containers are stopped
+4. Run the following command to restore the data, with the name after the `@`; everything written to the service since then is lost
+
+   ```bash
+   cd /media/external/data-vault/services
+   sudo nix shell nixpkgs#rsync -c rsync -aHAX --delete .zfs/snapshot/<snapshot>/photos/ photos/
+   ```
+
+5. Revert the commit that updated the image and deploy it, before starting the containers: the newer version would migrate the data again
+6. Run `sudo systemctl start podman-compose-photos-root.target`
