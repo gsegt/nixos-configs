@@ -90,7 +90,7 @@ in
 
     # Containers
     virtualisation.oci-containers.containers."drive-euro-office" = {
-      image = "ghcr.io/euro-office/documentserver:latest";
+      image = "ghcr.io/euro-office/documentserver:v9.3.10@sha256:cf72abbbd8a1b2ab0516eb5f5a486c826debe763e1b73cf287d332443d03e486";
       environment = {
         "USE_UNAUTHORIZED_STORAGE" = "false";
         "WOPI_ENABLED" = "true";
@@ -103,7 +103,6 @@ in
       ];
       labels = {
         "compose2nix.settings.sops.secrets" = "opencloud/euro-office/env";
-        "io.containers.autoupdate" = "registry";
       };
       log-driver = "journald";
       extraOptions = [
@@ -129,7 +128,8 @@ in
       ];
     };
     virtualisation.oci-containers.containers."drive-opencloud" = {
-      image = "docker.io/opencloudeu/opencloud-rolling:latest";
+      # Compare with the default tag in opencloud-compose when either is bumped.
+      image = "docker.io/opencloudeu/opencloud-rolling:9.3.0@sha256:2d3d00e9715293da453c06a5120624eb502fc78ecfe82226da6cb56ff0963278";
       environment = {
         "COLLABORATION_APP_ADDR" = "https://${office_uri}";
         "COLLABORATION_APP_ICON" =
@@ -189,7 +189,6 @@ in
       ];
       labels = {
         "compose2nix.settings.sops.secrets" = "drive/opencloud/env";
-        "io.containers.autoupdate" = "registry";
       };
       cmd = [
         "-c"
