@@ -43,7 +43,7 @@ in
 
     # Containers
     virtualisation.oci-containers.containers."mealie" = {
-      image = "ghcr.io/mealie-recipes/mealie:latest";
+      image = "ghcr.io/mealie-recipes/mealie:v3.33.0@sha256:43e341f29ce3929e90ba3492e6f72046793bb18833d81138b0b0149903882392";
       environment = {
         "BASE_URL" = "https://${uri}";
         "PGID" = toString mealie_gid;
@@ -56,9 +56,6 @@ in
       ports = [
         "${toString mealie_port}:9000/tcp"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=mealie"
