@@ -55,7 +55,7 @@ in
 
     # Containers
     virtualisation.oci-containers.containers."dav-radicale" = {
-      image = "docker.io/kozea/radicale:stable";
+      image = "docker.io/kozea/radicale:3.9.4@sha256:4a257f79ff001850d3b1e94943fc303ef22f24807e2f583289c803ca24c29cff";
       volumes = [
         "${radicale_ref_dir}/config:/etc/radicale/config:ro"
         "${radicale_ref_dir}/create_birthday_calendar.py:/usr/local/bin/create_birthday_calendar.py:ro"
@@ -65,9 +65,6 @@ in
       ports = [
         "${toString radicale_port}:5232/tcp"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=radicale"
