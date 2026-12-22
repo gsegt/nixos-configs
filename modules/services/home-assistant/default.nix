@@ -49,7 +49,7 @@ in
 
     # Containers
     virtualisation.oci-containers.containers."home-assistant-home-assistant" = {
-      image = "ghcr.io/home-assistant/home-assistant:stable";
+      image = "ghcr.io/home-assistant/home-assistant:2026.12.3@sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae";
       environment = {
         "TZ" = config.time.timeZone;
       };
@@ -60,9 +60,6 @@ in
       ports = [
         "${toString home_assistant_port}:8123/tcp"
       ];
-      labels = {
-        "io.containers.autoupdate" = "registry";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=home-assistant"

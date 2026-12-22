@@ -14,8 +14,7 @@ name: &name home-assistant
 services:
   home-assistant:
     container_name: home-assistant-home-assistant
-    image: ghcr.io/home-assistant/home-assistant:stable
-    pull_policy: always
+    image: ghcr.io/home-assistant/home-assistant:2026.12.3@sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae
     restart: unless-stopped
     environment:
       TZ: Europe/Paris
@@ -24,8 +23,6 @@ services:
       - /etc/nixos/modules/services/home-assistant/home-assistant/configuration.yaml:/config/configuration.yaml:ro
     ports:
       - 8123:8123
-    labels:
-      - io.containers.autoupdate=registry
 
 networks:
   default:
