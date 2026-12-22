@@ -17,7 +17,7 @@ The user invoked this explicitly, which authorises `just update` for this run on
    - **Version bumps** from the nvd output: major and minor bumps first (kernel, systemd, openssh, podman, nix, home-manager, and anything the services depend on), then a count of the rest.
    - **Breaking changes worth checking**:
      - evaluation warnings or deprecation notices printed by `just check` / the builds (renamed or removed options)
-     - for `nixpkgs-server` (26.05-small), changes across a release boundary: point to the NixOS release notes
+     - for `nixpkgs-server` (26.11-small), changes across a release boundary: point to the NixOS release notes
      - for `nixpkgs` (unstable) and `home-manager`: major version bumps of packages in use
      - `system.stateVersion` / `home.stateVersion` are `25.05`: never change them, but flag release notes that mention stateVersion-gated behaviour
      - the risky items reported by nix-verify (sshd, firewall, users, boot, networking)

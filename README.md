@@ -38,7 +38,10 @@ NixOS configurations for all my systems.
       - [3.2.3. Activate SOPS-Nix](#323-activate-sops-nix)
       - [3.2.4. Install the system](#324-install-the-system)
       - [3.2.5. Post Install](#325-post-install)
-  - [4. Restoring a service from a snapshot](#4-restoring-a-service-from-a-snapshot)
+  - [4. Updates](#4-updates)
+    - [4.1. Applying updates](#41-applying-updates)
+    - [4.2. Manual updates](#42-manual-updates)
+  - [5. Restoring a service from a snapshot](#5-restoring-a-service-from-a-snapshot)
 
 ## 1. Repository Architecture Overview
 
@@ -267,7 +270,34 @@ Follow the steps at [3.1.5. Activate SOPS-Nix](#315-activate-sops-nix)
 1. Run `cp -v /home/nixos/.ssh/github ~/.ssh/github` to copy the private key
 2. Run `sudo rm -rv /home/nixos` to remove the old user folder
 
-## 4. Restoring a service from a snapshot
+## 4. Updates
+
+Versions are pinned in this repository: container images by tag and digest, flake inputs in `flake.lock`, GitHub Actions by commit, and CI tools in `package-lock.json`. Nothing updates itself on the server, so do not run `podman auto-update`.
+
+[Renovate](https://docs.renovatebot.com/) opens a pull request for each update (see `renovate.json`):
+
+- `flake.lock`, the LinuxServer images and mods, and tags that move with every build come on Sundays; everything else comes when it is released
+- Major versions wait until they are ticked in the "Dependency Dashboard" issue
+- Nothing is merged automatically
+
+### 4.1. Applying updates
+
+1. Read the release notes linked in the pull request, check that CI passes, and merge it
+2. Run `git pull` on the WSL machine
+3. Run `just diff aspire` to check that only the expected units changed. For a `flake.lock` update, run `just diff wsl` as well
+4. Run `just deploy-server`, and `just deploy-wsl` for a `flake.lock` update
+
+To undo an update, revert its commit and deploy again. If the new version migrated its data, [restore the data](#5-restoring-a-service-from-a-snapshot) too.
+
+### 4.2. Manual updates
+
+Renovate does not propose these:
+
+- **A new NixOS release**: change `nixpkgs-server` and `home-manager-server` together in `flake.nix`, then run `just update nixpkgs-server home-manager-server`
+- **A new PostgreSQL major version**: the data has to be migrated by hand
+- **The extension versions of the immich PostgreSQL image**: change them only when the immich release notes ask for it
+
+## 5. Restoring a service from a snapshot
 
 The server snapshots `data-vault/services` hourly, daily and at every deploy, and keeps the snapshots for up to 14 days (see `modules/storage/zfs`). They are on the same pool as the data, so they undo a bad update but do not replace a backup.
 
