@@ -48,7 +48,7 @@ in
 
     # Containers
     virtualisation.oci-containers.containers."notifications-ntfy" = {
-      image = "docker.io/binwiederhier/ntfy:latest";
+      image = "docker.io/binwiederhier/ntfy:v2.38.4@sha256:921f9adcb8687d2e72904519b572f7dafdcba51fc37984d0df5466c88ec15559";
       environment = {
         "NTFY_AUTH_DEFAULT_ACCESS" = "deny-all";
         "NTFY_AUTH_FILE" = "/var/lib/ntfy/auth.db";
@@ -72,7 +72,6 @@ in
       cmd = [ "serve" ];
       labels = {
         "compose2nix.settings.sops.secrets" = "notifications/ntfy/env";
-        "io.containers.autoupdate" = "registry";
       };
       log-driver = "journald";
       extraOptions = [
