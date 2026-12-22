@@ -47,7 +47,7 @@ in
 
     # Containers
     virtualisation.oci-containers.containers."password-manager-vaultwarden" = {
-      image = "docker.io/vaultwarden/server:latest";
+      image = "docker.io/vaultwarden/server:1.38.0@sha256:56a42f2a8c00a9cdc4ba9e4bcbbe752799d2fa602544b380aa487ca1013ff950";
       environment = {
         "DOMAIN" = "https://${uri}";
         "SIGNUPS_ALLOWED" = "false";
@@ -68,7 +68,6 @@ in
       ];
       labels = {
         "compose2nix.settings.sops.secrets" = "password-manager/vaultwarden/env";
-        "io.containers.autoupdate" = "registry";
       };
       log-driver = "journald";
       extraOptions = [
