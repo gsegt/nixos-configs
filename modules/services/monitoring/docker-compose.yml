@@ -75,7 +75,7 @@ services:
 
   podman-exporter:
     container_name: monitoring-podman-exporter
-    image: quay.io/navidys/prometheus-podman-exporter:v1.21.2@sha256:b32899364b6761e2f4f496f110f2bc91a6cbab064f737c19efff200f7f3a25bf
+    image: quay.io/navidys/prometheus-podman-exporter:v2.1.0@sha256:37a5b9abd9cbc125cea26eac6b736f9d08a13ba39632fa5e711c847872c483d5
     restart: *restart
     user: root
     environment:

@@ -174,8 +174,8 @@ in
       ];
     };
     virtualisation.oci-containers.containers."monitoring-podman-exporter" = {
-      # v1.x supports Podman 5; v2 (`latest`) requires Podman 6
-      image = "quay.io/navidys/prometheus-podman-exporter:v1.21.2@sha256:b32899364b6761e2f4f496f110f2bc91a6cbab064f737c19efff200f7f3a25bf";
+      # The major version follows Podman: v2 is for Podman 6, v1 for Podman 5
+      image = "quay.io/navidys/prometheus-podman-exporter:v2.1.0@sha256:37a5b9abd9cbc125cea26eac6b736f9d08a13ba39632fa5e711c847872c483d5";
       environment = {
         "CONTAINER_HOST" = "unix:///run/podman/podman.sock";
       };
