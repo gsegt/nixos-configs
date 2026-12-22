@@ -56,7 +56,7 @@ in
 
     # Containers
     virtualisation.oci-containers.containers."valheim-harmless-midock" = {
-      image = "docker.io/indifferentbroccoli/valheim-server-docker:latest";
+      image = "docker.io/indifferentbroccoli/valheim-server-docker:v1.0.14@sha256:e59ed01568b9248b1cb7227ae037262695ba7bb254479da3eccb00ddde4e7be1";
       environment = {
         "BEPINEXPACK_VERSION" = "5.4.2351";
         "BEPINEX_ENABLED" = "true";
@@ -84,7 +84,6 @@ in
       ];
       labels = {
         "compose2nix.settings.sops.secrets" = "valheim/harmless-midock/env";
-        "io.containers.autoupdate" = "registry";
       };
       log-driver = "journald";
       extraOptions = [
@@ -115,7 +114,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."valheim-overc-loc" = {
-      image = "docker.io/indifferentbroccoli/valheim-server-docker:latest";
+      image = "docker.io/indifferentbroccoli/valheim-server-docker:v1.0.14@sha256:e59ed01568b9248b1cb7227ae037262695ba7bb254479da3eccb00ddde4e7be1";
       environment = {
         "BEPINEXPACK_VERSION" = "5.4.2351";
         "BEPINEX_ENABLED" = "true";
@@ -143,7 +142,6 @@ in
       ];
       labels = {
         "compose2nix.settings.sops.secrets" = "valheim/overc-loc/env";
-        "io.containers.autoupdate" = "registry";
       };
       log-driver = "journald";
       extraOptions = [
