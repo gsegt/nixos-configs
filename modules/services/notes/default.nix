@@ -52,7 +52,7 @@ in
 
     # Containers
     virtualisation.oci-containers.containers."notes-joplin" = {
-      image = "docker.io/joplin/server:latest";
+      image = "docker.io/joplin/server:3.7.6@sha256:1cd9097ec3f788ba9813b7907dd8d525c834b93c725da1add189bfd08f746cf0";
       environment = {
         "APP_BASE_URL" = "https://${uri}";
         "APP_PORT" = "22300";
@@ -73,7 +73,6 @@ in
       ];
       labels = {
         "compose2nix.settings.sops.secrets" = "notes/joplin/env";
-        "io.containers.autoupdate" = "registry";
       };
       dependsOn = [
         "notes-postgres"
@@ -107,7 +106,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."notes-postgres" = {
-      image = "docker.io/library/postgres:16-alpine";
+      image = "docker.io/library/postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93";
       environment = {
         "POSTGRES_DB" = "joplin";
       };
@@ -119,7 +118,6 @@ in
       ];
       labels = {
         "compose2nix.settings.sops.secrets" = "notes/postgres/env";
-        "io.containers.autoupdate" = "registry";
       };
       log-driver = "journald";
       extraOptions = [

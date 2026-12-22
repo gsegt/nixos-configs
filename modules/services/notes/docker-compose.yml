@@ -1,13 +1,11 @@
 x-restart: &restart unless-stopped
-x-pull_policy: &pull_policy always
 
 name: &name notes
 
 services:
   joplin:
     container_name: notes-joplin
-    image: docker.io/joplin/server:latest
-    pull_policy: *pull_policy
+    image: docker.io/joplin/server:3.7.6@sha256:1cd9097ec3f788ba9813b7907dd8d525c834b93c725da1add189bfd08f746cf0
     restart: *restart
     environment:
       APP_PORT: 22300
@@ -25,12 +23,10 @@ services:
       - postgres
     labels:
       - compose2nix.settings.sops.secrets=notes/joplin/env
-      - io.containers.autoupdate=registry
 
   postgres:
     container_name: notes-postgres
-    image: docker.io/library/postgres:16-alpine
-    pull_policy: *pull_policy
+    image: docker.io/library/postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     restart: *restart
     environment:
        POSTGRES_DB: joplin
@@ -38,7 +34,6 @@ services:
       - /media/external/data-vault/services/notes/postgres/data:/var/lib/postgresql/data
     labels:
       - compose2nix.settings.sops.secrets=notes/postgres/env
-      - io.containers.autoupdate=registry
 
 networks:
   default:
