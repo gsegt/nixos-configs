@@ -292,7 +292,8 @@ in
     virtualisation.oci-containers.containers."media-server-jellyfin" = {
       image = "lscr.io/linuxserver/jellyfin:12.4ubu2604-ls64@sha256:56ebae1f05cf14eee21da9321bc7e00f68c3522ac47091adb38b6104182710b9";
       environment = {
-        "DOCKER_MODS" = "linuxserver/mods:jellyfin-opencl-intel";
+        "DOCKER_MODS" =
+          "linuxserver/mods:jellyfin-opencl-intel@sha256:19d78f684268e17caefe7f2d062835d4ea8c79f409b8bd2ec26812c45e1778bb";
         "PGID" = toString gid;
         "PUID" = toString uid;
         "TZ" = timezone;
@@ -424,7 +425,8 @@ in
     virtualisation.oci-containers.containers."media-server-qbittorrent" = {
       image = "lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls495@sha256:af8cc154ff9011302b023e3e9b62366e6c5abaadacb9cbb18b8c346a2802835e";
       environment = {
-        "DOCKER_MODS" = "ghcr.io/vuetorrent/vuetorrent-lsio-mod:latest";
+        "DOCKER_MODS" =
+          "ghcr.io/vuetorrent/vuetorrent-lsio-mod:latest@sha256:0779bd733a3a239b0db941f3c4ce025b3da2730e00b6c600526bb2d76b955e05";
         "PGID" = toString gid;
         "PUID" = toString uid;
         "TORRENTING_PORT" = toString gluetun_vpn_open_port;

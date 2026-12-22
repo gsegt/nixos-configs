@@ -81,7 +81,7 @@ services:
       - 8096:8096
     environment:
       <<: *environment
-      DOCKER_MODS: linuxserver/mods:jellyfin-opencl-intel
+      DOCKER_MODS: linuxserver/mods:jellyfin-opencl-intel@sha256:19d78f684268e17caefe7f2d062835d4ea8c79f409b8bd2ec26812c45e1778bb
     volumes:
       - *media
       - /media/external/data-vault/services/media-server/jellyfin/config:/config
@@ -123,7 +123,7 @@ services:
       <<: *environment
       WEBUI_PORT: 8080
       TORRENTING_PORT: 47563
-      DOCKER_MODS: ghcr.io/vuetorrent/vuetorrent-lsio-mod:latest
+      DOCKER_MODS: ghcr.io/vuetorrent/vuetorrent-lsio-mod:latest@sha256:0779bd733a3a239b0db941f3c4ce025b3da2730e00b6c600526bb2d76b955e05
     volumes:
       - *torrents
       - /media/external/data-vault/services/media-server/qbittorrent/config:/config
