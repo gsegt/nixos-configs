@@ -1,0 +1,23 @@
+---
+# Our changes to upstream's compose files. The generator puts this file where
+# upstream expects overrides: custom/docker-compose.override.yml
+services:
+  opencloud:
+    environment:
+      # No value here: an empty one would win over the value from sops.
+      IDM_ADMIN_PASSWORD:
+      NOTIFICATIONS_SMTP_PASSWORD:
+
+  euro-office:
+    environment:
+      # No value here: an empty one would win over the value from sops.
+      JWT_SECRET:
+    healthcheck:
+      # Same check as upstream, without \r\n: compose2nix breaks the escapes.
+      test:
+        [
+          "CMD",
+          "bash",
+          "-c",
+          "exec 3<>/dev/tcp/127.0.0.1/80 && { echo 'GET /hosting/discovery HTTP/1.0'; echo; } >&3 && head -1 <&3 | grep -q '200 OK'"
+        ]

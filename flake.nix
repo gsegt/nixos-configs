@@ -15,7 +15,8 @@
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Not a flake: only the config files the drive module mounts.
+    # Not a flake: compose files and config the drive module is generated from.
+    # After an update, run `just generate-drive`.
     opencloud-compose = {
       url = "github:opencloud-eu/opencloud-compose";
       flake = false;
@@ -54,10 +55,26 @@
           ]
           ++ modules;
         };
+
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      drive-compose = pkgs.callPackage ./modules/services/drive/generate.nix {
+        inherit (inputs) opencloud-compose;
+      };
     in
     {
       # `nix fmt` (and `just fmt`); CI checks the same tool with `nix fmt -- --ci`.
-      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
+      formatter.x86_64-linux = pkgs.nixfmt-tree;
+
+      # The drive module's containers, generated from upstream (`just generate-drive`).
+      packages.x86_64-linux.drive-compose = drive-compose;
+      checks.x86_64-linux.drive-compose = pkgs.runCommand "drive-compose-up-to-date" { } ''
+        diff -u --label compose.nix --label generated \
+          ${./modules/services/drive/compose.nix} ${drive-compose} || {
+          echo "modules/services/drive/compose.nix is out of date, run: just generate-drive" >&2
+          exit 1
+        }
+        touch $out
+      '';
 
       nixosConfigurations = {
         wsl = mkHost {

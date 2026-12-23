@@ -95,9 +95,11 @@
       "enabled": false
     },
     {
-      "matchPackageNames": ["docker.io/opencloudeu/opencloud-rolling"],
+      "description": "The drive images come from the opencloud-compose input, not from their own PRs",
+      "matchManagers": ["nix"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
       "prBodyNotes": [
-        "Compare with the default tag in the [opencloud-compose](https://github.com/opencloud-eu/opencloud-compose) revision in `flake.lock`."
+        "If the flake check fails on `drive-compose`, [opencloud-compose](https://github.com/opencloud-eu/opencloud-compose) changed: run `just generate-drive` on this branch, review the diff of `compose.nix` and push it."
       ]
     },
     {

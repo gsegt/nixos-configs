@@ -100,6 +100,14 @@ diff HOST: (build HOST)
 fmt:
     nix fmt
 
+# Regenerate the drive module from upstream's compose files, its .env and override
+generate-drive:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=$(nix build .#drive-compose --no-link --print-out-paths)
+    install -m 644 "$out" modules/services/drive/compose.nix
+    git diff --stat -- modules/services/drive/compose.nix
+
 # Update all flake inputs, or only the given ones
 update *INPUTS:
     nix flake update "$@"

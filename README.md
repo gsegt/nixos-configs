@@ -41,6 +41,7 @@ NixOS configurations for all my systems.
   - [4. Updates](#4-updates)
     - [4.1. Applying updates](#41-applying-updates)
     - [4.2. Manual updates](#42-manual-updates)
+    - [4.3. OpenCloud](#43-opencloud)
   - [5. Restoring a service from a snapshot](#5-restoring-a-service-from-a-snapshot)
 
 ## 1. Repository Architecture Overview
@@ -272,7 +273,7 @@ Follow the steps at [3.1.5. Activate SOPS-Nix](#315-activate-sops-nix)
 
 ## 4. Updates
 
-Versions are pinned in this repository: container images by tag and digest, flake inputs in `flake.lock`, GitHub Actions by commit, and CI tools in `package-lock.json`. Nothing updates itself on the server, so do not run `podman auto-update`.
+Versions are pinned in this repository: container images by tag and digest, flake inputs in `flake.lock`, GitHub Actions by commit, and CI tools in `package-lock.json`. OpenCloud (`drive`) is the exception: it uses the versions chosen by [opencloud-compose](https://github.com/opencloud-eu/opencloud-compose), which is pinned in `flake.lock`. Nothing updates itself on the server, so do not run `podman auto-update`.
 
 [Renovate](https://docs.renovatebot.com/) opens a pull request for each update (see `renovate.json`):
 
@@ -296,6 +297,17 @@ Renovate does not propose these:
 - **A new NixOS release**: change `nixpkgs-server` and `home-manager-server` together in `flake.nix`, then run `just update nixpkgs-server home-manager-server`
 - **A new PostgreSQL major version**: the data has to be migrated by hand
 - **The extension versions of the immich PostgreSQL image**: change them only when the immich release notes ask for it
+
+### 4.3. OpenCloud
+
+The containers of `drive` are generated from the compose files of [opencloud-compose](https://github.com/opencloud-eu/opencloud-compose), the settings in `modules/services/drive/.env` and our changes in `docker-compose.override.yml`. Do not edit `compose.nix` by hand.
+
+1. Update the compose files with `just update opencloud-compose`, or take the branch of a `flake.lock` pull request whose flake check fails on `drive-compose`
+2. Check whether their `.env.example` has new settings we need: our `.env` only holds what differs from their defaults
+3. Run `just generate-drive` and review the changes to `compose.nix`
+4. Commit `compose.nix` with `flake.lock`
+
+After a change to `.env` or `docker-compose.override.yml`, only step 3 is needed.
 
 ## 5. Restoring a service from a snapshot
 
