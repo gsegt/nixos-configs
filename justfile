@@ -136,7 +136,7 @@ deploy-server:
     fi
     nh os switch --ask --hostname {{ server }} --target-host {{ server }} --elevation-strategy passwordless .
 
-# Read-only: last LINES journal lines of a server unit (globs allowed, e.g. 'podman-notes-*')
+# Read-only: last LINES journal lines of a server unit (globs allowed, e.g. 'podman-photos-*')
 logs SVC LINES="200": (_assert-unit SVC)
     [[ "$2" =~ ^[0-9]+$ ]] || { echo "LINES must be a number" >&2; exit 1; }
     ssh {{ server }} -- journalctl --no-pager -o short-iso -n "$2" -u "'$1'"
