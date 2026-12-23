@@ -14,7 +14,7 @@ Map the service to its module and units:
 
 - Container services: `modules/services/<name>/default.nix` defines `virtualisation.oci-containers.containers."<name>-<container>"`, giving units `podman-<name>-<container>.service`, plus `podman-network-<name>.service`, sometimes `podman-volume-*`, all under `podman-compose-<name>-root.target`.
 - Native services: read the module for the systemd unit (e.g. `caddy`, `fail2ban`, `sshd`, `zfs-*`, `dyndns-ovh`, `msmtp`).
-- Globs work: `just status 'podman-notes-*'`.
+- Globs work: `just status 'podman-photos-*'`.
 
 ## 2. Gather evidence
 

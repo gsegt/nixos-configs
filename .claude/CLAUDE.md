@@ -41,8 +41,8 @@ The `nix-verify` skill runs this sequence and reports per host. Flakes only see 
 - Service folders: tmpfiles only creates `volumeDir` (owned by the user). Each container unit creates the folders it bind-mounts under `volumeDir` in its own `preStart`, parents first, owned by the `<container>_uid`/`_gid` it runs as. Folders are only created when missing, so containers sharing a folder can all list it:
   ```nix
   preStart = ''
-    for d in ${joplin_volume_dir} ${joplin_data_dir}; do
-      [ -d "$d" ] || install -d -m 0755 -o ${toString joplin_uid} -g ${toString joplin_gid} "$d"
+    for d in ${radicale_volume_dir} ${radicale_data_dir}; do
+      [ -d "$d" ] || install -d -m 0755 -o ${toString radicale_uid} -g ${toString radicale_gid} "$d"
     done
   '';
   ```

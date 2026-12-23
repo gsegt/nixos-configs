@@ -71,10 +71,6 @@ in
       volumeDir = "${baseServicesDir}/monitoring";
     };
     msmtp.enable = true;
-    notes = {
-      enable = true;
-      volumeDir = "${baseServicesDir}/notes";
-    };
     notifications = {
       enable = true;
       volumeDir = "${baseServicesDir}/notifications";
