@@ -123,7 +123,7 @@ services:
       <<: *environment
       WEBUI_PORT: 8080
       TORRENTING_PORT: 47563
-      DOCKER_MODS: ghcr.io/vuetorrent/vuetorrent-lsio-mod:latest@sha256:0779bd733a3a239b0db941f3c4ce025b3da2730e00b6c600526bb2d76b955e05
+      DOCKER_MODS: ghcr.io/vuetorrent/vuetorrent-lsio-mod:latest@sha256:ce51d4b68a8dfa524f51fb93a7f334a248d65f32c04a953cd554c9af60c10b6f
     volumes:
       - *torrents
       - /media/external/data-vault/services/media-server/qbittorrent/config:/config
