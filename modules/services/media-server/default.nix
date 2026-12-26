@@ -235,7 +235,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-gluetun" = {
-      image = "docker.io/qmcgaw/gluetun:v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027";
+      image = "docker.io/qmcgaw/gluetun:v3.41.4@sha256:b395fc6795b153dbbbee49e30a44b3684dc111e924d4ccdf0b48d9c42a40a3f6";
       environment = {
         "FIREWALL_VPN_INPUT_PORTS" = toString gluetun_vpn_open_port;
         "PGID" = toString gid;
