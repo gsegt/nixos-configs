@@ -376,7 +376,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-qbit-manage" = {
-      image = "ghcr.io/stuffanthings/qbit_manage:develop@sha256:d5503bbe0ef55d371e2c03b15d7675fec7f0fe38c19b366bd63a077722a2f05b";
+      image = "ghcr.io/stuffanthings/qbit_manage:develop@sha256:0ca1a52f8a6967dbc98bcc69d917bd2f5fe70c2dcbb3fc0bbad6cced8cdaf927";
       environment = {
         "PGID" = toString gid;
         "PUID" = toString uid;
