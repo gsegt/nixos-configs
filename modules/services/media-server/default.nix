@@ -426,7 +426,7 @@ in
       image = "lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls495@sha256:af8cc154ff9011302b023e3e9b62366e6c5abaadacb9cbb18b8c346a2802835e";
       environment = {
         "DOCKER_MODS" =
-          "ghcr.io/vuetorrent/vuetorrent-lsio-mod:latest@sha256:0779bd733a3a239b0db941f3c4ce025b3da2730e00b6c600526bb2d76b955e05";
+          "ghcr.io/vuetorrent/vuetorrent-lsio-mod:latest@sha256:ce51d4b68a8dfa524f51fb93a7f334a248d65f32c04a953cd554c9af60c10b6f";
         "PGID" = toString gid;
         "PUID" = toString uid;
         "TORRENTING_PORT" = toString gluetun_vpn_open_port;
