@@ -27,7 +27,7 @@ services:
 
   clonarr:
     container_name: media-server-clonarr
-    image: ghcr.io/prophetse7en/clonarr:v3.7.0@sha256:821c8f5dc29ed06db9520eb3553d214968ff40ebc4ba08a175f9a87a55723805
+    image: ghcr.io/prophetse7en/clonarr:v3.8.0@sha256:2507dd410a32a646af82ddcabc9212eee5438b3c3c19acf2808d1f00cef55b07
     restart: *restart
     ports:
       - 6060:6060
