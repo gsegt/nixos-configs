@@ -110,7 +110,7 @@ in
 
     # Containers
     virtualisation.oci-containers.containers."media-server-bazarr" = {
-      image = "lscr.io/linuxserver/bazarr:v1.6.3-ls377@sha256:eadd15749fabef3d6a8e4c65488bf71ee4df82e16c8bc7a030abedb0078d3fdb";
+      image = "lscr.io/linuxserver/bazarr:v1.6.3-ls378@sha256:80949d78aac6b9b1fb7a242b480e74b0370a80be966fc14bdd2133ecd93098fa";
       environment = {
         "PGID" = toString gid;
         "PUID" = toString uid;
@@ -290,7 +290,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-jellyfin" = {
-      image = "lscr.io/linuxserver/jellyfin:12.4ubu2604-ls64@sha256:56ebae1f05cf14eee21da9321bc7e00f68c3522ac47091adb38b6104182710b9";
+      image = "lscr.io/linuxserver/jellyfin:12.4ubu2604-ls65@sha256:fde80fd0b765cc26d60ae1d61ad33c486c04c76a2f1bce0eb9abacd1febf4448";
       environment = {
         "DOCKER_MODS" =
           "linuxserver/mods:jellyfin-opencl-intel@sha256:19d78f684268e17caefe7f2d062835d4ea8c79f409b8bd2ec26812c45e1778bb";
@@ -423,7 +423,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-qbittorrent" = {
-      image = "lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls495@sha256:af8cc154ff9011302b023e3e9b62366e6c5abaadacb9cbb18b8c346a2802835e";
+      image = "lscr.io/linuxserver/qbittorrent:5.3.2_v2.1.3-ls496@sha256:9bcd82a33cb07a1e22b132f3cc68bb3ac999442da8bed17728d5cf1f4b3eb5af";
       environment = {
         "DOCKER_MODS" =
           "ghcr.io/vuetorrent/vuetorrent-lsio-mod:latest@sha256:0779bd733a3a239b0db941f3c4ce025b3da2730e00b6c600526bb2d76b955e05";
@@ -462,7 +462,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-radarr" = {
-      image = "lscr.io/linuxserver/radarr:7.0.3.10918-ls331@sha256:07d984c203ea7f124d7382cf8155b3a84737f2d7877447259c9d20b69702d994";
+      image = "lscr.io/linuxserver/radarr:7.1.2.11103-ls332@sha256:70ac2568d013c5dbdd19c4d44096aa21bf6bd4f72df1c0acbb5a032074b3ca3d";
       environment = {
         "PGID" = toString gid;
         "PUID" = toString uid;
@@ -543,7 +543,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-sonarr" = {
-      image = "lscr.io/linuxserver/sonarr:4.0.20.3014-ls10@sha256:cc6192b35a9e29b784f7ea5f5d0aed048efbecc31289283c502814c51cb56ec7";
+      image = "lscr.io/linuxserver/sonarr:4.0.20.3014-ls11@sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293";
       environment = {
         "PGID" = toString gid;
         "PUID" = toString uid;
