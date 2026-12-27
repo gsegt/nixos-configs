@@ -423,7 +423,7 @@ in
       ];
     };
     virtualisation.oci-containers.containers."media-server-qbittorrent" = {
-      image = "lscr.io/linuxserver/qbittorrent:5.3.2_v2.1.3-ls496@sha256:9bcd82a33cb07a1e22b132f3cc68bb3ac999442da8bed17728d5cf1f4b3eb5af";
+      image = "lscr.io/linuxserver/qbittorrent:5.3.2_v2.1.3-ls497@sha256:5f60c84225b8798b5e5d80773b5f9788858062ae925984be76718bea912f32a7";
       environment = {
         "DOCKER_MODS" =
           "ghcr.io/vuetorrent/vuetorrent-lsio-mod:latest@sha256:ce51d4b68a8dfa524f51fb93a7f334a248d65f32c04a953cd554c9af60c10b6f";
