@@ -104,10 +104,15 @@
       ]
     },
     {
-      "description": "LinuxServer rebuilds its images about weekly: one PR a week for all of them",
-      "matchPackageNames": ["lscr.io/linuxserver/**", "linuxserver/mods"],
+      "description": "One PR per service for all its images. Major versions stay apart",
+      "matchFileNames": ["modules/services/**"],
       "matchUpdateTypes": ["minor", "patch", "digest"],
-      "groupName": "linuxserver images",
+      "groupName": "{{parentDir}} images"
+    },
+    {
+      "description": "Media server: once a week, because LinuxServer rebuilds its images about weekly",
+      "matchFileNames": ["modules/services/media-server/**"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
       "schedule": ["before 6am on sunday"]
     },
     {

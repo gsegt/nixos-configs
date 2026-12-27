@@ -277,7 +277,8 @@ Versions are pinned in this repository: container images by tag and digest, flak
 
 [Renovate](https://docs.renovatebot.com/) opens a pull request for each update (see `renovate.json`):
 
-- `flake.lock`, the LinuxServer images and mods, and tags that move with every build come on Sundays; everything else comes when it is released
+- Each service gets one pull request for all its images; major versions get their own
+- `flake.lock` and the media server images come on Sundays; everything else comes when it is released
 - Major versions wait until they are ticked in the "Dependency Dashboard" issue
 - Nothing is merged automatically
 
