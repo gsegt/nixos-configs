@@ -127,10 +127,12 @@
       user = "1000:1000";
       log-driver = "journald";
       extraOptions = [
+        "--cap-drop=ALL"
         "--entrypoint=[\"/bin/sh\"]"
         "--network-alias=opencloud"
         "--network=drive_opencloud-net"
         "--network=drive_thumbnails-net"
+        "--security-opt=no-new-privileges:true"
       ];
     };
     systemd.services."podman-drive-opencloud" = {
@@ -178,7 +180,9 @@
         "--network-alias=thumbnails"
         "--network=drive_thumbnails-net"
         "--security-opt=no-new-privileges:true"
+        "--tmpfs=/etc/opencloud"
         "--tmpfs=/tmp:size=256m"
+        "--tmpfs=/var/lib/opencloud"
       ];
     };
     systemd.services."podman-drive-thumbnails" = {
