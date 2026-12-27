@@ -101,7 +101,7 @@ services:
 
   qbit-manage:
     container_name: media-server-qbit-manage
-    image: ghcr.io/stuffanthings/qbit_manage:develop@sha256:d5503bbe0ef55d371e2c03b15d7675fec7f0fe38c19b366bd63a077722a2f05b
+    image: ghcr.io/stuffanthings/qbit_manage:develop@sha256:9d2525459110dd3e410b374474128443346a71d2cabe4cc1751f6c010d50d9a6
     restart: *restart
     ports:
       - 8181:8181
