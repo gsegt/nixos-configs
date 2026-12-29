@@ -9,6 +9,8 @@ default_config:
 homeassistant:
   # Keep in sync with the domain in default.nix
   external_url: https://home.gsegt.eu
+  # Energy monitoring (EDF Tempo): packages/energy.yaml
+  packages: !include_dir_named packages
 
 # No http: block, it is configured in the UI (Settings → System → Network).
 # Behind the reverse proxy it must use X-Forwarded-For and trust the container

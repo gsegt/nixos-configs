@@ -116,6 +116,13 @@
       "schedule": ["before 6am on sunday"]
     },
     {
+      "description": "MyElectricalData: once a week and on its own, because it often releases several times a day",
+      "matchPackageNames": ["ghcr.io/myelectricaldata/myelectricaldata_new/client"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "myelectricaldata",
+      "schedule": ["before 6am on sunday"]
+    },
+    {
       "description": "Tags that move with every build",
       "matchDatasources": ["docker"],
       "matchCurrentValue": "/^(develop|latest)$/",

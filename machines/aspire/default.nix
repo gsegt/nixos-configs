@@ -61,6 +61,14 @@ in
     home-automation = {
       enable = true;
       volumeDir = "${baseServicesDir}/home-automation";
+      # Tempo, 6 kVA. Add a line when EDF changes it (usually February and August)
+      electricitySubscription = {
+        "2024-11-01" = 13.03;
+        "2025-02-01" = 13.97;
+        "2025-08-01" = 15.50;
+        "2026-02-01" = 15.59;
+        "2026-08-01" = 15.80;
+      };
     };
     media-server = {
       enable = true;

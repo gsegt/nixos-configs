@@ -1,0 +1,140 @@
+# Electricity dashboard, declared in ../packages/energy.yaml.
+#
+# Totals, subscription included, are the sensors of that package. The charts read
+# MyElectricalData's statistics, without the subscription; default.nix replaces
+# @PDL@ with the meter number. Everything is one day behind.
+
+title: Electricity
+views:
+  - title: Costs
+    path: costs
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Tempo
+          - type: tile
+            entity: sensor.tempo_today
+            name: Today
+          - type: tile
+            entity: sensor.tempo_tomorrow
+            name: Tomorrow
+          - type: markdown
+            content: |
+              {% set p = 'sensor.tempo_prices' %}
+              | €/kWh | Peak | Off-peak |
+              |:--|--:|--:|
+              | Blue | {{ state_attr(p, 'bleuHP') }} | {{ state_attr(p, 'bleuHC') }} |
+              | White | {{ state_attr(p, 'blancHP') }} | {{ state_attr(p, 'blancHC') }} |
+              | Red | {{ state_attr(p, 'rougeHP') }} | {{ state_attr(p, 'rougeHC') }} |
+
+              Peak is 06:00 to 22:00. Prices since {{ states(p) }}.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Total with subscription
+          - type: tile
+            entity: sensor.electricity_cost_yesterday
+            name: Yesterday
+          - type: tile
+            entity: sensor.electricity_energy_yesterday
+            name: Yesterday
+          - type: tile
+            entity: sensor.electricity_cost_this_month
+            name: This month
+          - type: tile
+            entity: sensor.electricity_energy_this_month
+            name: This month
+          - type: tile
+            entity: sensor.electricity_cost_last_month
+            name: Last month
+          - type: tile
+            entity: sensor.electricity_energy_last_month
+            name: Last month
+          - type: tile
+            entity: sensor.electricity_cost_this_year
+            name: This year
+          - type: tile
+            entity: sensor.electricity_energy_this_year
+            name: This year
+      - type: grid
+        cards:
+          - type: heading
+            heading: By colour
+          - type: statistics-graph
+            title: Cost per day
+            chart_type: bar
+            stat_types: [change]
+            period: day
+            days_to_show: 30
+            entities:
+              - entity: myelectricaldata:cost_@PDL@_blue_hp
+                name: Blue peak
+                color: "#1e63d0"
+              - entity: myelectricaldata:cost_@PDL@_blue_hc
+                name: Blue off-peak
+                color: "#8fb8f5"
+              - entity: myelectricaldata:cost_@PDL@_white_hp
+                name: White peak
+                color: "#8a8f98"
+              - entity: myelectricaldata:cost_@PDL@_white_hc
+                name: White off-peak
+                color: "#cfd3d9"
+              - entity: myelectricaldata:cost_@PDL@_red_hp
+                name: Red peak
+                color: "#d0281e"
+              - entity: myelectricaldata:cost_@PDL@_red_hc
+                name: Red off-peak
+                color: "#f59a93"
+          - type: statistics-graph
+            title: Energy per day
+            chart_type: bar
+            stat_types: [change]
+            period: day
+            days_to_show: 30
+            entities:
+              - entity: myelectricaldata:consumption_@PDL@_blue_hp
+                name: Blue peak
+                color: "#1e63d0"
+              - entity: myelectricaldata:consumption_@PDL@_blue_hc
+                name: Blue off-peak
+                color: "#8fb8f5"
+              - entity: myelectricaldata:consumption_@PDL@_white_hp
+                name: White peak
+                color: "#8a8f98"
+              - entity: myelectricaldata:consumption_@PDL@_white_hc
+                name: White off-peak
+                color: "#cfd3d9"
+              - entity: myelectricaldata:consumption_@PDL@_red_hp
+                name: Red peak
+                color: "#d0281e"
+              - entity: myelectricaldata:consumption_@PDL@_red_hc
+                name: Red off-peak
+                color: "#f59a93"
+          - type: statistics-graph
+            title: Cost per month
+            chart_type: bar
+            stat_types: [change]
+            period: month
+            days_to_show: 365
+            entities:
+              - entity: myelectricaldata:cost_@PDL@_blue_hp
+                name: Blue peak
+                color: "#1e63d0"
+              - entity: myelectricaldata:cost_@PDL@_blue_hc
+                name: Blue off-peak
+                color: "#8fb8f5"
+              - entity: myelectricaldata:cost_@PDL@_white_hp
+                name: White peak
+                color: "#8a8f98"
+              - entity: myelectricaldata:cost_@PDL@_white_hc
+                name: White off-peak
+                color: "#cfd3d9"
+              - entity: myelectricaldata:cost_@PDL@_red_hp
+                name: Red peak
+                color: "#d0281e"
+              - entity: myelectricaldata:cost_@PDL@_red_hc
+                name: Red off-peak
+                color: "#f59a93"

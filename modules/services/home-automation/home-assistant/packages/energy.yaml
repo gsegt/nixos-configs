@@ -1,0 +1,350 @@
+# EDF Tempo colours and prices, and the notifications about them.
+#
+# Consumption and costs come from MyElectricalData (../../myelectricaldata), which
+# writes the `myelectricaldata:*` statistics. Their names contain the meter number:
+# default.nix replaces @PDL@ with it.
+#
+# A Tempo day runs from 06:00 to 06:00 the next day. Off-peak is 22:00 to 06:00.
+
+rest:
+  - resource: https://www.api-couleur-tempo.fr/api/jourTempo/today
+    scan_interval: 1800
+    sensor:
+      - name: Tempo today
+        unique_id: tempo_today
+        icon: mdi:calendar-today
+        device_class: enum
+        value_template: &colour >-
+          {{ {1: 'Blue', 2: 'White', 3: 'Red'}.get(value_json.codeJour, 'Not published') }}
+        json_attributes: [dateJour]
+
+  - resource: https://www.api-couleur-tempo.fr/api/jourTempo/tomorrow
+    scan_interval: 1800
+    sensor:
+      - name: Tempo tomorrow
+        unique_id: tempo_tomorrow
+        icon: mdi:calendar-arrow-right
+        device_class: enum
+        value_template: *colour
+        json_attributes: [dateJour]
+
+  # State: the day these prices came into force. Attributes: EUR/kWh, tax included.
+  - resource: https://www.api-couleur-tempo.fr/api/tarifs
+    scan_interval: 21600
+    sensor:
+      - name: Tempo prices
+        unique_id: tempo_prices
+        icon: mdi:currency-eur
+        value_template: "{{ value_json.dateDebut }}"
+        json_attributes: [bleuHC, bleuHP, blancHC, blancHP, rougeHC, rougeHP]
+
+# Totals including the subscription, which MyElectricalData leaves out. It is
+# counted for the days that have a cost, so a total never includes a day that
+# Enedis hasn't published yet.
+template:
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+      - trigger: time_pattern
+        minutes: /30
+    actions:
+      - action: recorder.get_statistics
+        data:
+          # The current year, and December of the last one in January
+          start_time: >-
+            {{ (today_at('00:00').replace(day=1) - timedelta(days=1))
+               .replace(day=1, month=1 if now().month > 1 else 12).isoformat() }}
+          end_time: "{{ now().isoformat() }}"
+          period: day
+          types: [change]
+          statistic_ids:
+            - myelectricaldata:cost_@PDL@
+            - myelectricaldata:consumption_@PDL@_blue_hc
+            - myelectricaldata:consumption_@PDL@_blue_hp
+            - myelectricaldata:consumption_@PDL@_white_hc
+            - myelectricaldata:consumption_@PDL@_white_hp
+            - myelectricaldata:consumption_@PDL@_red_hc
+            - myelectricaldata:consumption_@PDL@_red_hp
+        response_variable: daily
+      - variables:
+          # EUR per month, by the day each price came into force (default.nix)
+          subscription: !env_var ELECTRICITY_SUBSCRIPTION {}
+          # [[day, kWh, EUR with subscription or none], ...]
+          days: >-
+            {%- set prices = (subscription if subscription is mapping
+                              else subscription | from_json).items() | sort -%}
+            {%- set ns = namespace(kwh={}, cost={}, days=[]) -%}
+            {%- for id, rows in daily.statistics.items() -%}
+              {%- for row in rows -%}
+                {%- set day = (row.start | as_datetime | as_local).date() | string -%}
+                {%- if ':cost_' in id -%}
+                  {%- set ns.cost = dict(ns.cost, **{day: row.change}) -%}
+                {%- else -%}
+                  {%- set ns.kwh = dict(ns.kwh, **{day: ns.kwh.get(day, 0) + row.change}) -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endfor -%}
+            {%- for day, kwh in ns.kwh.items() | sort -%}
+              {%- set cost = none -%}
+              {%- if ns.cost.get(day, 0) > 0 and prices -%}
+                {%- set price = (prices | selectattr(0, 'le', day) | list or prices[:1]) | last -%}
+                {%- set first = as_datetime(day).replace(day=1) -%}
+                {%- set length = ((first + timedelta(days=32)).replace(day=1) - first).days -%}
+                {%- set cost = ns.cost[day] + price[1] / length -%}
+              {%- endif -%}
+              {%- set ns.days = ns.days + [[day, kwh, cost]] -%}
+            {%- endfor -%}
+            {{ ns.days }}
+          # {period: {kwh, cost, days with a cost}}
+          totals: >-
+            {%- set today = now().date() -%}
+            {%- set month = today.replace(day=1) -%}
+            {%- set periods = {
+                  'yesterday': [today - timedelta(days=1), today],
+                  'this_month': [month, today],
+                  'last_month': [(month - timedelta(days=1)).replace(day=1), month],
+                  'this_year': [month.replace(month=1), today],
+                } -%}
+            {%- set ns = namespace(totals={}) -%}
+            {%- for name, (start, end) in periods.items() -%}
+              {%- set rows = days | selectattr(0, 'ge', start | string)
+                                  | selectattr(0, 'lt', end | string) | list -%}
+              {%- set costs = rows | map(attribute=2) | reject('none') | list -%}
+              {%- set ns.totals = dict(ns.totals, **{name: {
+                    'kwh': rows | map(attribute=1) | sum | round(2),
+                    'cost': costs | sum | round(2),
+                    'days': costs | count,
+                  }}) -%}
+            {%- endfor -%}
+            {{ ns.totals }}
+    sensor:
+      - name: Electricity cost yesterday
+        unique_id: electricity_cost_yesterday
+        icon: mdi:currency-eur
+        device_class: monetary
+        unit_of_measurement: EUR
+        availability: "{{ totals.yesterday.days > 0 }}"
+        state: "{{ totals.yesterday.cost }}"
+      - name: Electricity energy yesterday
+        unique_id: electricity_energy_yesterday
+        icon: mdi:flash
+        device_class: energy
+        unit_of_measurement: kWh
+        availability: "{{ totals.yesterday.kwh > 0 }}"
+        state: "{{ totals.yesterday.kwh }}"
+      - name: Electricity cost this month
+        unique_id: electricity_cost_this_month
+        icon: mdi:currency-eur
+        device_class: monetary
+        unit_of_measurement: EUR
+        availability: "{{ totals.this_month.days > 0 }}"
+        state: "{{ totals.this_month.cost }}"
+      - name: Electricity energy this month
+        unique_id: electricity_energy_this_month
+        icon: mdi:flash
+        device_class: energy
+        unit_of_measurement: kWh
+        availability: "{{ totals.this_month.kwh > 0 }}"
+        state: "{{ totals.this_month.kwh }}"
+      - name: Electricity cost last month
+        unique_id: electricity_cost_last_month
+        icon: mdi:currency-eur
+        device_class: monetary
+        unit_of_measurement: EUR
+        availability: "{{ totals.last_month.days > 0 }}"
+        state: "{{ totals.last_month.cost }}"
+        attributes:
+          days: "{{ totals.last_month.days }}"
+      - name: Electricity energy last month
+        unique_id: electricity_energy_last_month
+        icon: mdi:flash
+        device_class: energy
+        unit_of_measurement: kWh
+        availability: "{{ totals.last_month.kwh > 0 }}"
+        state: "{{ totals.last_month.kwh }}"
+      - name: Electricity cost this year
+        unique_id: electricity_cost_this_year
+        icon: mdi:currency-eur
+        device_class: monetary
+        unit_of_measurement: EUR
+        availability: "{{ totals.this_year.days > 0 }}"
+        state: "{{ totals.this_year.cost }}"
+      - name: Electricity energy this year
+        unique_id: electricity_energy_this_year
+        icon: mdi:flash
+        device_class: energy
+        unit_of_measurement: kWh
+        availability: "{{ totals.this_year.kwh > 0 }}"
+        state: "{{ totals.this_year.kwh }}"
+      - name: Electricity last imported day
+        unique_id: electricity_last_day
+        icon: mdi:calendar-check
+        device_class: date
+        availability: "{{ days | rejectattr(2, 'none') | list | count > 0 }}"
+        state: "{{ (days | rejectattr(2, 'none') | list | last)[0] }}"
+
+# Last day and colour notified, e.g. "2026-12-30 Red"
+input_text:
+  tempo_notified:
+    name: Tempo last notification
+    icon: mdi:bell-check
+
+rest_command:
+  ntfy_energy:
+    url: https://notifications.gsegt.eu
+    method: post
+    content_type: application/json
+    headers:
+      # "Bearer <token>", from sops (see default.nix)
+      Authorization: !env_var NTFY_AUTHORIZATION unset
+    payload: >-
+      {{ {'topic': 'energy', 'title': title, 'message': message,
+          'priority': priority | int, 'tags': tags} | to_json }}
+
+automation:
+  - id: tempo_tomorrow_notification
+    alias: Tempo colour of tomorrow
+    description: >-
+      Announces white and red days, and corrects itself if the colour changes.
+      Retried every 30 minutes until ntfy accepts it.
+    triggers:
+      - trigger: state
+        entity_id: sensor.tempo_tomorrow
+      - trigger: time_pattern
+        minutes: /30
+    conditions:
+      # RTE may still change the colour before its 10:30 publication
+      - condition: time
+        after: "10:30:00"
+      - condition: template
+        value_template: >-
+          {% set day = (now() + timedelta(days=1)).date() | string %}
+          {% set colour = states('sensor.tempo_tomorrow') %}
+          {% set notified = states('input_text.tempo_notified') %}
+          {{ state_attr('sensor.tempo_tomorrow', 'dateJour') == day
+             and notified != day ~ ' ' ~ colour
+             and (colour in ['White', 'Red']
+                  or (colour == 'Blue' and notified.startswith(day))) }}
+    actions:
+      - variables:
+          day: "{{ (now() + timedelta(days=1)).date() | string }}"
+          colour: "{{ states('sensor.tempo_tomorrow') }}"
+          peak: >-
+            {{ state_attr('sensor.tempo_prices',
+                          {'Blue': 'bleuHP', 'White': 'blancHP', 'Red': 'rougeHP'}[colour]) }}
+          offpeak: >-
+            {{ state_attr('sensor.tempo_prices',
+                          {'Blue': 'bleuHC', 'White': 'blancHC', 'Red': 'rougeHC'}[colour]) }}
+      - action: rest_command.ntfy_energy
+        data:
+          title: "Tomorrow is a {{ colour | lower }} day"
+          message: >-
+            {{ as_datetime(day).strftime('%A %-d %B') }}, from 06:00 to 06:00 the next day.
+            {% if peak is number and offpeak is number -%}
+            Peak (until 22:00): €{{ '%.4f' | format(peak) }}/kWh.
+            Off-peak: €{{ '%.4f' | format(offpeak) }}/kWh.
+            {%- endif %}
+          priority: "{{ 4 if colour == 'Red' else 3 }}"
+          tags: >-
+            {{ [{'Blue': 'large_blue_circle', 'White': 'white_circle',
+                 'Red': 'red_circle'}[colour]] }}
+        response_variable: sent
+      - condition: template
+        value_template: "{{ sent.status == 200 }}"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.tempo_notified
+        data:
+          value: "{{ day }} {{ colour }}"
+
+  - id: energy_monthly_summary
+    alias: Monthly electricity summary
+    description: Last month's consumption and cost, once its last day has been imported.
+    triggers:
+      # Just after the totals above are refreshed
+      - trigger: time
+        at: "12:05:00"
+    conditions:
+      - condition: template
+        value_template: "{{ now().day == 1 }}"
+    actions:
+      - variables:
+          end: "{{ today_at('00:00').isoformat() }}"
+          start: "{{ (today_at('00:00') - timedelta(days=1)).replace(day=1).isoformat() }}"
+      - action: recorder.get_statistics
+        data:
+          start_time: "{{ start }}"
+          # The day of end_time is included
+          end_time: "{{ (as_datetime(end) - timedelta(minutes=1)).isoformat() }}"
+          period: day
+          types: [change]
+          statistic_ids:
+            - myelectricaldata:cost_@PDL@_blue_hc
+            - myelectricaldata:cost_@PDL@_blue_hp
+            - myelectricaldata:cost_@PDL@_white_hc
+            - myelectricaldata:cost_@PDL@_white_hp
+            - myelectricaldata:cost_@PDL@_red_hc
+            - myelectricaldata:cost_@PDL@_red_hp
+        response_variable: month
+      - action: rest_command.ntfy_energy
+        data:
+          title: "Electricity in {{ as_datetime(start).strftime('%B %Y') }}"
+          message: >-
+            {%- macro cost(id) -%}
+            {{ month.statistics.get('myelectricaldata:cost_@PDL@_' ~ id, [])
+               | map(attribute='change') | sum }}
+            {%- endmacro -%}
+            {%- macro euros(value) -%}€{{ '%.2f' | format(value | float) }}{%- endmacro -%}
+            {%- set total = states('sensor.electricity_cost_last_month') -%}
+            {%- set days = (as_datetime(end).date() - as_datetime(start).date()).days -%}
+            {%- set covered = state_attr('sensor.electricity_cost_last_month', 'days')
+                              | int(0) if is_number(total) else 0 -%}
+            {%- if covered -%}
+            {%- set colours = namespace(text='', sum=0) -%}
+            {%- for colour in ['blue', 'white', 'red'] -%}
+            {%- set value = cost(colour ~ '_hp') | float + cost(colour ~ '_hc') | float -%}
+            {%- set colours.sum = colours.sum + value -%}
+            {%- set colours.text = colours.text ~ ' ' ~ colour | capitalize ~ ': ' ~ euros(value) ~ '.' -%}
+            {%- endfor -%}
+            {{ '%.0f' | format(states('sensor.electricity_energy_last_month') | float(0)) }} kWh,
+            {{ euros(total) }} including
+            {{ euros(total | float - colours.sum) }} subscription.
+            {{- colours.text }}
+            {%- endif -%}
+            {%- if covered < days %} Incomplete: costs cover {{ covered }} of {{ days }} days.
+            {%- endif -%}
+          priority: 3
+          tags: "{{ ['zap'] }}"
+
+  - id: energy_import_late
+    alias: Electricity import late
+    description: MyElectricalData keeps running when it can't fetch data, so check the data itself.
+    triggers:
+      - trigger: time
+        at: "20:05:00"
+    conditions:
+      # Unknown before the first import
+      - condition: template
+        value_template: >-
+          {% set last = states('sensor.electricity_last_imported_day') | as_datetime(none) %}
+          {{ last is not none and (now().date() - last.date()).days > 3 }}
+    actions:
+      - action: rest_command.ntfy_energy
+        data:
+          title: Electricity data is late
+          message: >-
+            Nothing since {{ states('sensor.electricity_last_imported_day') }}.
+            Check MyElectricalData's sync status and its logs.
+          priority: 3
+          tags: "{{ ['warning'] }}"
+
+lovelace:
+  dashboards:
+    energy-costs:
+      mode: yaml
+      title: Electricity
+      icon: mdi:flash
+      show_in_sidebar: true
+      filename: dashboards/energy-costs.yaml

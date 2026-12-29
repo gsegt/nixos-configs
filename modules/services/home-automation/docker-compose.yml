@@ -8,6 +8,11 @@
 # The network subnet is pinned because Home Assistant trusts it as the proxy
 # (Settings → System → Network): requests from the host-side reverse proxy
 # reach the container from the bridge gateway.
+#
+# myelectricaldata fetches the Linky consumption and writes it to Home Assistant's
+# statistics (myelectricaldata/README.md). Its web page has no login: keep it on
+# localhost. In dashboards/ and packages/, replace @PDL@ with the meter number
+# (default.nix does it from the sops secret home-automation/linky/pdl).
 
 name: &name home-automation
 
@@ -17,12 +22,31 @@ services:
     image: ghcr.io/home-assistant/home-assistant:2026.12.4@sha256:c3df3045f5b54ba0d889fe0f584284fb0c0feb249e2cfd93c1908e831d6cbfea
     restart: unless-stopped
     environment:
+      # Same as electricitySubscription in machines/aspire
+      ELECTRICITY_SUBSCRIPTION: '{"2024-11-01":13.03,"2025-02-01":13.97,"2025-08-01":15.5,"2026-02-01":15.59,"2026-08-01":15.8}'
       TZ: Europe/Paris
+    labels:
+      - compose2nix.settings.sops.secrets=home-automation/home-assistant/env
     volumes:
       - /media/external/data-vault/services/home-automation/home-assistant/config:/config
       - /etc/nixos/modules/services/home-automation/home-assistant/configuration.yaml:/config/configuration.yaml:ro
+      - /etc/nixos/modules/services/home-automation/home-assistant/dashboards/energy-costs.yaml:/config/dashboards/energy-costs.yaml:ro
+      - /etc/nixos/modules/services/home-automation/home-assistant/packages/energy.yaml:/config/packages/energy.yaml:ro
     ports:
       - 8123:8123
+
+  myelectricaldata:
+    container_name: home-automation-myelectricaldata
+    image: ghcr.io/myelectricaldata/myelectricaldata_new/client:2.68.4@sha256:30112835323b76db31595ff1c89a9b0780b0f2a07c6712a42eae64b1414a13f5
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Paris
+    labels:
+      - compose2nix.settings.sops.secrets=home-automation/myelectricaldata/env
+    volumes:
+      - /media/external/data-vault/services/home-automation/myelectricaldata/data:/app/data
+    ports:
+      - 127.0.0.1:8100:80
 
 networks:
   default:
