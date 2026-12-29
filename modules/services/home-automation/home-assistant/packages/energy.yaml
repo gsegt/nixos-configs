@@ -185,6 +185,46 @@ template:
         availability: "{{ days | rejectattr(2, 'none') | list | count > 0 }}"
         state: "{{ (days | rejectattr(2, 'none') | list | last)[0] }}"
 
+  # The subscription as a source for the Energy dashboard, which has no field for
+  # it: 0 kWh, with a cost that grows by one day's share at midnight. It restarts
+  # every month, so a change to past prices can't shift it.
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: event_template_reloaded
+      - trigger: time
+        at: "00:00:00"
+    variables:
+      subscription: !env_var ELECTRICITY_SUBSCRIPTION {}
+    sensor:
+      - name: Electricity subscription energy
+        unique_id: electricity_subscription_energy
+        icon: mdi:flash
+        device_class: energy
+        state_class: total_increasing
+        unit_of_measurement: kWh
+        state: "0"
+      - name: Electricity subscription cost
+        unique_id: electricity_subscription_cost
+        icon: mdi:currency-eur
+        device_class: monetary
+        state_class: total
+        unit_of_measurement: EUR
+        last_reset: "{{ today_at('00:00').replace(day=1) }}"
+        state: >-
+          {%- set prices = (subscription if subscription is mapping
+                            else subscription | from_json).items() | sort -%}
+          {%- set first = today_at('00:00').replace(day=1) -%}
+          {%- set length = ((first + timedelta(days=32)).replace(day=1).date() - first.date()).days -%}
+          {%- set ns = namespace(cost=0) -%}
+          {%- for i in range(now().day) if prices -%}
+            {%- set day = (first.date() + timedelta(days=i)) | string -%}
+            {%- set price = (prices | selectattr(0, 'le', day) | list or prices[:1]) | last -%}
+            {%- set ns.cost = ns.cost + price[1] / length -%}
+          {%- endfor -%}
+          {{ ns.cost | round(4) }}
+
 # Last day and colour notified, e.g. "2026-12-30 Red"
 input_text:
   tempo_notified:

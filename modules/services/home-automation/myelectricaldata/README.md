@@ -73,8 +73,10 @@ api-couleur-tempo.fr ──► Tempo sensors ──┐                          
       prefix `myelectricaldata`. Test, save, then run a full import ("Complet").
 8. Settings → Dashboards → Energy → Add consumption: add the six
    `myelectricaldata:consumption_<meter>_<colour>_<hp|hc>` statistics, each with its
-   `cost_` counterpart as the entity tracking the costs. Costs there leave out the
-   subscription; the Electricity dashboard includes it.
+   `cost_` counterpart as the entity tracking the costs. For the subscription, add
+   `Electricity subscription energy` (always 0 kWh) with `Electricity subscription
+   cost`. It counts from the day after these sensors first run, and isn't added to
+   earlier days; the Electricity dashboard includes it for every day.
 
 The first sync can take days to fetch two years of history: all users of the
 gateway share Enedis' limits, and recent days go first. Once the history is there,
