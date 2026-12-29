@@ -178,7 +178,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStop = "podman network rm -f valheim";
+        ExecStop = "${pkgs.podman}/bin/podman network rm -f valheim";
       };
       script = ''
         podman network inspect valheim || podman network create valheim

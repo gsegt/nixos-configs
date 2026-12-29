@@ -102,7 +102,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStop = "podman network rm -f file-sync";
+        ExecStop = "${pkgs.podman}/bin/podman network rm -f file-sync";
       };
       script = ''
         podman network inspect file-sync || podman network create file-sync

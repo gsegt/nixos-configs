@@ -91,7 +91,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStop = "podman network rm -f recipes";
+        ExecStop = "${pkgs.podman}/bin/podman network rm -f recipes";
       };
       script = ''
         podman network inspect recipes || podman network create recipes

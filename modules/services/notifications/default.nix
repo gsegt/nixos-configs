@@ -108,7 +108,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStop = "podman network rm -f notifications";
+        ExecStop = "${pkgs.podman}/bin/podman network rm -f notifications";
       };
       script = ''
         podman network inspect notifications || podman network create notifications

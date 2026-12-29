@@ -307,7 +307,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStop = "podman network rm -f monitoring";
+        ExecStop = "${pkgs.podman}/bin/podman network rm -f monitoring";
       };
       script = ''
         podman network inspect monitoring || podman network create monitoring

@@ -100,7 +100,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStop = "podman network rm -f dav";
+        ExecStop = "${pkgs.podman}/bin/podman network rm -f dav";
       };
       script = ''
         podman network inspect dav || podman network create dav

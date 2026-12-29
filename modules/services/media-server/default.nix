@@ -591,7 +591,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStop = "podman network rm -f media-server";
+        ExecStop = "${pkgs.podman}/bin/podman network rm -f media-server";
       };
       script = ''
         podman network inspect media-server || podman network create media-server

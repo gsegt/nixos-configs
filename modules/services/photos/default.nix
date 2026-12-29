@@ -222,7 +222,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStop = "podman network rm -f photos";
+        ExecStop = "${pkgs.podman}/bin/podman network rm -f photos";
       };
       script = ''
         podman network inspect photos || podman network create photos

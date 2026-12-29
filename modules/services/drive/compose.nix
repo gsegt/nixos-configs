@@ -211,7 +211,7 @@
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStop = "podman network rm -f drive_opencloud-net";
+        ExecStop = "${pkgs.podman}/bin/podman network rm -f drive_opencloud-net";
       };
       script = ''
         podman network inspect drive_opencloud-net || podman network create drive_opencloud-net
@@ -225,7 +225,7 @@
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStop = "podman network rm -f drive_thumbnails-net";
+        ExecStop = "${pkgs.podman}/bin/podman network rm -f drive_thumbnails-net";
       };
       script = ''
         podman network inspect drive_thumbnails-net || podman network create drive_thumbnails-net --internal

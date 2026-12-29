@@ -106,7 +106,7 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
-        ExecStop = "podman network rm -f home-automation";
+        ExecStop = "${pkgs.podman}/bin/podman network rm -f home-automation";
       };
       script = ''
         podman network inspect home-automation || podman network create home-automation --subnet=${subnet}
