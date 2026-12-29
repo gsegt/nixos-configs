@@ -5,7 +5,7 @@ not NixOS config: nothing in the flake imports it.
 
 - **Prometheus** scrapes their `/metrics` endpoint (`esphome` job in
   `modules/services/monitoring/prometheus/prometheus.yml`).
-- **Home Assistant** (`modules/services/home-assistant`) talks to them over the
+- **Home Assistant** (`modules/services/home-automation`) talks to them over the
   encrypted native API (port 6053), one key per plug.
 
 ```

@@ -86,7 +86,7 @@ This NixOS configuration repository is organized to support modular, maintainabl
 #### 1.1.6. ESPHome (`esphome/`)
 
 - Firmware for the power-monitoring smart plugs, not NixOS config: nothing in the flake imports it.
-- Scraped by Prometheus (`modules/services/monitoring`) and controlled by Home Assistant (`modules/services/home-assistant`); see `esphome/README.md`.
+- Scraped by Prometheus (`modules/services/monitoring`) and controlled by Home Assistant (`modules/services/home-automation`); see `esphome/README.md`.
 
 #### 1.1.6. Secrets Management (`secrets/`)
 

@@ -121,7 +121,7 @@ deploy-server:
     #!/usr/bin/env bash
     set -euo pipefail
     # Containers bind-mount config files from the server's own checkout
-    # (e.g. monitoring, dav, home-assistant), not from the store, so it must
+    # (e.g. monitoring, dav, home-automation), not from the store, so it must
     # be at the commit being deployed before switching.
     if [[ -n "$(git status --porcelain)" ]]; then
         echo "warning: uncommitted changes are built, but files mounted from the server's checkout will not include them" >&2

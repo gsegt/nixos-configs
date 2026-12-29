@@ -9,18 +9,18 @@
 # (Settings → System → Network): requests from the host-side reverse proxy
 # reach the container from the bridge gateway.
 
-name: &name home-assistant
+name: &name home-automation
 
 services:
   home-assistant:
-    container_name: home-assistant-home-assistant
+    container_name: home-automation-home-assistant
     image: ghcr.io/home-assistant/home-assistant:2026.12.4@sha256:c3df3045f5b54ba0d889fe0f584284fb0c0feb249e2cfd93c1908e831d6cbfea
     restart: unless-stopped
     environment:
       TZ: Europe/Paris
     volumes:
-      - /media/external/data-vault/services/home-assistant/home-assistant/config:/config
-      - /etc/nixos/modules/services/home-assistant/home-assistant/configuration.yaml:/config/configuration.yaml:ro
+      - /media/external/data-vault/services/home-automation/home-assistant/config:/config
+      - /etc/nixos/modules/services/home-automation/home-assistant/configuration.yaml:/config/configuration.yaml:ro
     ports:
       - 8123:8123
 
@@ -31,4 +31,4 @@ networks:
       config:
         - subnet: 10.89.100.0/24
 
-# nix run nixpkgs#compose2nix -- -auto_format -write_nix_setup=false -enable_option -inputs modules/services/home-assistant/docker-compose.yml -output modules/services/home-assistant/default-debug.nix
+# nix run nixpkgs#compose2nix -- -auto_format -write_nix_setup=false -enable_option -inputs modules/services/home-automation/docker-compose.yml -output modules/services/home-automation/default-debug.nix

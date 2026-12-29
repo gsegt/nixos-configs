@@ -58,9 +58,9 @@ in
       enable = true;
       volumeDir = "${baseServicesDir}/file-sync";
     };
-    home-assistant = {
+    home-automation = {
       enable = true;
-      volumeDir = "${baseServicesDir}/home-assistant";
+      volumeDir = "${baseServicesDir}/home-automation";
     };
     media-server = {
       enable = true;
