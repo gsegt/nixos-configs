@@ -25,10 +25,15 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Users, ACL entries and tokens: comma-separated lists, format in .env
+    # Comma-separated lists, no quotes inside them (podman env files keep them
+    # literally). Hash passwords with `ntfy user hash`; generate tokens with
+    # `ntfy token generate`.
     sops.secrets = {
+      # <user>:<topic>:<read-write|read-only|write-only|deny>
       "notifications/ntfy/access" = { };
+      # <user>:<tk_token>:<label>
       "notifications/ntfy/tokens" = { };
+      # <user>:<bcrypt-hash>:<admin|user>
       "notifications/ntfy/users" = { };
     };
     sops.templates = {
