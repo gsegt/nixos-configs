@@ -41,8 +41,22 @@ in
 
   config = lib.mkIf cfg.enable {
     sops.secrets = {
-      "valheim/harmless-midock/env" = { };
-      "valheim/overc-loc/env" = { };
+      "valheim/harmless-midock/password" = { };
+      "valheim/overc-loc/password" = { };
+    };
+    sops.templates = {
+      "valheim/harmless-midock.env" = {
+        content = ''
+          SERVER_PASSWORD=${config.sops.placeholder."valheim/harmless-midock/password"}
+        '';
+        restartUnits = [ "podman-valheim-harmless-midock.service" ];
+      };
+      "valheim/overc-loc.env" = {
+        content = ''
+          SERVER_PASSWORD=${config.sops.placeholder."valheim/overc-loc/password"}
+        '';
+        restartUnits = [ "podman-valheim-overc-loc.service" ];
+      };
     };
 
     # Each container unit creates its own folders below (preStart): tmpfiles
@@ -72,7 +86,7 @@ in
         "WORLD_NAME" = "harmless-midock";
       };
       environmentFiles = [
-        config.sops.secrets."valheim/harmless-midock/env".path
+        config.sops.templates."valheim/harmless-midock.env".path
       ];
       volumes = [
         "${valheim_harmless_midock_server_dir}:/valheim:rw"
@@ -82,9 +96,6 @@ in
         "${toString (builtins.elemAt valheim_harmless_midock_ports 0)}:2456/udp"
         "${toString (builtins.elemAt valheim_harmless_midock_ports 1)}:2457/udp"
       ];
-      labels = {
-        "compose2nix.settings.sops.secrets" = "valheim/harmless-midock/env";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=harmless-midock"
@@ -130,7 +141,7 @@ in
         "WORLD_NAME" = "overc-loc";
       };
       environmentFiles = [
-        config.sops.secrets."valheim/overc-loc/env".path
+        config.sops.templates."valheim/overc-loc.env".path
       ];
       volumes = [
         "${valheim_overc_loc_server_dir}:/valheim:rw"
@@ -140,9 +151,6 @@ in
         "${toString (builtins.elemAt valheim_overc_loc_ports 0)}:2458/udp"
         "${toString (builtins.elemAt valheim_overc_loc_ports 1)}:2459/udp"
       ];
-      labels = {
-        "compose2nix.settings.sops.secrets" = "valheim/overc-loc/env";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=overc-loc"

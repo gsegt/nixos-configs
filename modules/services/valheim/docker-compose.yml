@@ -28,8 +28,6 @@ services:
       - 2456:2456/udp
       - 2457:2457/udp
     stop_grace_period: 30s
-    labels:
-      - compose2nix.settings.sops.secrets=valheim/harmless-midock/env
 
   overc-loc:
     container_name: valheim-overc-loc
@@ -47,8 +45,6 @@ services:
       - 2458:2458/udp
       - 2459:2459/udp
     stop_grace_period: 30s
-    labels:
-      - compose2nix.settings.sops.secrets=valheim/overc-loc/env
 
 networks:
   default:
