@@ -25,9 +25,21 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # Users, ACL entries and tokens, see .env
-    sops.secrets."notifications/ntfy/env" = {
-      restartUnits = [ "podman-notifications-ntfy.service" ];
+    # Users, ACL entries and tokens: comma-separated lists, format in .env
+    sops.secrets = {
+      "notifications/ntfy/access" = { };
+      "notifications/ntfy/tokens" = { };
+      "notifications/ntfy/users" = { };
+    };
+    sops.templates = {
+      "notifications/ntfy.env" = {
+        content = ''
+          NTFY_AUTH_ACCESS=${config.sops.placeholder."notifications/ntfy/access"}
+          NTFY_AUTH_TOKENS=${config.sops.placeholder."notifications/ntfy/tokens"}
+          NTFY_AUTH_USERS=${config.sops.placeholder."notifications/ntfy/users"}
+        '';
+        restartUnits = [ "podman-notifications-ntfy.service" ];
+      };
     };
 
     # Each container unit creates its own folders below (preStart): tmpfiles
@@ -61,7 +73,7 @@ in
         "NTFY_REQUIRE_LOGIN" = "true";
       };
       environmentFiles = [
-        config.sops.secrets."notifications/ntfy/env".path
+        config.sops.templates."notifications/ntfy.env".path
       ];
       volumes = [
         "${ntfy_volume_dir}:/var/lib/ntfy:rw"
@@ -70,9 +82,6 @@ in
         "127.0.0.1:${toString ntfy_port}:80/tcp"
       ];
       cmd = [ "serve" ];
-      labels = {
-        "compose2nix.settings.sops.secrets" = "notifications/ntfy/env";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=ntfy"

@@ -20,8 +20,6 @@ services:
      - /media/external/data-vault/services/notifications/ntfy:/var/lib/ntfy
     ports:
      - 127.0.0.1:2586:80
-    labels:
-      - compose2nix.settings.sops.secrets=notifications/ntfy/env
 
 networks:
  default:
