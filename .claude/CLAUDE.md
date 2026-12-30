@@ -37,7 +37,7 @@ The `nix-verify` skill runs this sequence and reports per host. Flakes only see 
 ## Conventions
 
 - Module pattern: `modules/<category>/<name>/default.nix` declares `options.modules.<category>.<name>` with `lib.mkEnableOption` and wraps config in `lib.mkIf cfg.enable`. Subfolders with a `default.nix` are auto-imported (`utils/importSubmodules.nix`); `users/<user>/` works the same way with home-manager.
-- `modules/services/<name>/`: compose2nix-style `virtualisation.oci-containers` (podman, journald logging). Units are named `podman-<service>-<container>`, grouped under `podman-compose-<service>-root.target`. Secrets come from sops `environmentFiles`.
+- `modules/services/<name>/`: compose2nix-style `virtualisation.oci-containers` (podman, journald logging). Units are named `podman-<service>-<container>`, grouped under `podman-compose-<service>-root.target`. Secrets are stored in sops as one value per key (`<service>/<container>/<name>`); `sops.templates."<service>/<container>.env"` builds the env file for `environmentFiles`.
 - Service folders: tmpfiles only creates `volumeDir` (owned by the user). Each container unit creates the folders it bind-mounts under `volumeDir` in its own `preStart`, parents first, owned by the `<container>_uid`/`_gid` it runs as. Folders are only created when missing, so containers sharing a folder can all list it:
   ```nix
   preStart = ''
