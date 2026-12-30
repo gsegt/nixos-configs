@@ -26,7 +26,16 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    sops.secrets."password-manager/vaultwarden/env" = { };
+    sops.secrets."password-manager/vaultwarden/admin_token" = { };
+    sops.templates = {
+      "password-manager/vaultwarden.env" = {
+        content = ''
+          ADMIN_TOKEN=${config.sops.placeholder."password-manager/vaultwarden/admin_token"}
+          SMTP_PASSWORD=${config.sops.placeholder."mail/msmtp/password"}
+        '';
+        restartUnits = [ "podman-password-manager-vaultwarden.service" ];
+      };
+    };
 
     # Each container unit creates its own folders below (preStart): tmpfiles
     # refuses to create paths owned by another user under volumeDir, which
@@ -58,7 +67,7 @@ in
         "SMTP_USERNAME" = config.programs.msmtp.accounts.default.user;
       };
       environmentFiles = [
-        config.sops.secrets."password-manager/vaultwarden/env".path
+        config.sops.templates."password-manager/vaultwarden.env".path
       ];
       volumes = [
         "${vaultwarden_data_dir}:/data:rw"
@@ -66,9 +75,6 @@ in
       ports = [
         "${toString vaultwarden_port}:80/tcp"
       ];
-      labels = {
-        "compose2nix.settings.sops.secrets" = "password-manager/vaultwarden/env";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=vaultwarden"

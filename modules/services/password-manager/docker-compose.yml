@@ -17,8 +17,6 @@ services:
      - /media/external/data-vault/services/password-manager/vaultwarden/data:/data
     ports:
      - 8000:80
-    labels:
-      - compose2nix.settings.sops.secrets=password-manager/vaultwarden/env
 
 networks:
  default:
