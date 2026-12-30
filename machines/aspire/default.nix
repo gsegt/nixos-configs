@@ -70,6 +70,7 @@ in
         "2026-08-01" = 15.80;
       };
     };
+    mail.enable = true;
     media-server = {
       enable = true;
       volumeDir = "${baseServicesDir}/media-server";
@@ -78,7 +79,6 @@ in
       enable = true;
       volumeDir = "${baseServicesDir}/monitoring";
     };
-    msmtp.enable = true;
     notifications = {
       enable = true;
       volumeDir = "${baseServicesDir}/notifications";

@@ -1,6 +1,6 @@
 # Routes alerts from ../prometheus/alerts.yml.
 # Secrets are files mounted into /etc/alertmanager/secrets (sops-nix on NixOS):
-#   smtp_password    - SMTP password (same account as the msmtp module)
+#   smtp_password    - SMTP password (same account as the mail module)
 #   ntfy_token       - write-only token for the `alerts` topic on the
 #                      notifications service (self-hosted ntfy)
 #   healthcheck_url  - healthchecks.io ping URL, e.g. https://hc-ping.com/<uuid>

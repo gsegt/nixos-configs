@@ -49,9 +49,9 @@ in
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        # Alertmanager reuses the msmtp SMTP password
-        assertion = config.modules.services.msmtp.enable;
-        message = "modules.services.monitoring needs modules.services.msmtp for alert emails.";
+        # Alertmanager reuses the SMTP password of the mail module
+        assertion = config.modules.services.mail.enable;
+        message = "modules.services.monitoring needs modules.services.mail for alert emails.";
       }
     ];
 
@@ -258,7 +258,7 @@ in
       volumes = [
         "${alertmanager_ref_dir}/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"
         "monitoring-alertmanager-data:/alertmanager:rw"
-        "${config.sops.secrets."msmtp_default_password".path}:/etc/alertmanager/secrets/smtp_password:ro"
+        "${config.sops.secrets."mail/msmtp/password".path}:/etc/alertmanager/secrets/smtp_password:ro"
         "${
           config.sops.secrets."monitoring/alertmanager/ntfy_token".path
         }:/etc/alertmanager/secrets/ntfy_token:ro"

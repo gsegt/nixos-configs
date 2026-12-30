@@ -1,20 +1,19 @@
 { lib, config, ... }:
 
 let
-  program = "msmtp";
-  cfg = config.modules.services.${program};
+  cfg = config.modules.services.mail;
 in
 {
-  options.modules.services.${program} = {
-    enable = lib.mkEnableOption "Whether to enable custom ${program} settings.";
+  options.modules.services.mail = {
+    enable = lib.mkEnableOption "Whether to enable custom mail settings.";
   };
 
   config = lib.mkIf cfg.enable {
-    sops.secrets."msmtp_default_password" = {
+    sops.secrets."mail/msmtp/password" = {
       mode = "0444";
     };
 
-    programs.${program} = {
+    programs.msmtp = {
       enable = true;
       accounts.default = {
         auth = true;
@@ -23,7 +22,7 @@ in
         host = "smtp.mail.ovh.net";
         tls = true;
         port = 587;
-        passwordeval = "cat ${config.sops.secrets."msmtp_default_password".path}";
+        passwordeval = "cat ${config.sops.secrets."mail/msmtp/password".path}";
       };
     };
   };
