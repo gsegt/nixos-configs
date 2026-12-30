@@ -30,9 +30,20 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    sops.secrets = {
-      "photos/immich-server/env" = { };
-      "photos/postgres/env" = { };
+    sops.secrets."photos/postgres/password" = { };
+    sops.templates = {
+      "photos/immich-server.env" = {
+        content = ''
+          DB_PASSWORD=${config.sops.placeholder."photos/postgres/password"}
+        '';
+        restartUnits = [ "podman-photos-immich-server.service" ];
+      };
+      "photos/postgres.env" = {
+        content = ''
+          POSTGRES_PASSWORD=${config.sops.placeholder."photos/postgres/password"}
+        '';
+        restartUnits = [ "podman-photos-postgres.service" ];
+      };
     };
 
     # Each container unit creates its own folders below (preStart): tmpfiles
@@ -91,7 +102,7 @@ in
         "TZ" = config.modules.base.timeZone;
       };
       environmentFiles = [
-        config.sops.secrets."photos/immich-server/env".path
+        config.sops.templates."photos/immich-server.env".path
       ];
       volumes = [
         "/etc/localtime:/etc/localtime:ro"
@@ -101,9 +112,6 @@ in
       ports = [
         "${toString immich_server_port}:2283/tcp"
       ];
-      labels = {
-        "compose2nix.settings.sops.secrets" = "photos/immich-server/env";
-      };
       dependsOn = [
         "photos-postgres"
         "photos-redis"
@@ -149,14 +157,11 @@ in
         "POSTGRES_USER" = "postgres";
       };
       environmentFiles = [
-        config.sops.secrets."photos/postgres/env".path
+        config.sops.templates."photos/postgres.env".path
       ];
       volumes = [
         "${postgres_data_dir}:/var/lib/postgresql/data:rw"
       ];
-      labels = {
-        "compose2nix.settings.sops.secrets" = "photos/postgres/env";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=database"

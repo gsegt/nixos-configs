@@ -24,8 +24,6 @@ services:
       - database
     healthcheck:
       disable: false
-    labels:
-      - compose2nix.settings.sops.secrets=photos/immich-server/env
 
   immich-machine-learning:
     container_name: photos-immich-machine-learning
@@ -59,8 +57,6 @@ services:
     shm_size: 128mb
     healthcheck:
       disable: false
-    labels:
-      - compose2nix.settings.sops.secrets=photos/postgres/env
 
 volumes:
   immich-cache:
