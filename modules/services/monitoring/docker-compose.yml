@@ -32,8 +32,6 @@ services:
       - /etc/nixos/modules/services/monitoring/grafana/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
       - /etc/nixos/modules/services/monitoring/grafana/dashboard-provider.yml:/etc/grafana/provisioning/dashboards/provider.yml:ro
       - /etc/nixos/modules/services/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
-    labels:
-      - compose2nix.settings.sops.secrets=monitoring/grafana/env
 
   alertmanager:
     container_name: monitoring-alertmanager

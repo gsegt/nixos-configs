@@ -66,8 +66,16 @@ in
       {
         "monitoring/alertmanager/healthcheck_url" = alertmanagerSecret;
         "monitoring/alertmanager/ntfy_token" = alertmanagerSecret;
-        "monitoring/grafana/env" = { };
+        "monitoring/grafana/admin_password" = { };
       };
+    sops.templates = {
+      "monitoring/grafana.env" = {
+        content = ''
+          GF_SECURITY_ADMIN_PASSWORD=${config.sops.placeholder."monitoring/grafana/admin_password"}
+        '';
+        restartUnits = [ "podman-monitoring-grafana.service" ];
+      };
+    };
 
     networking.firewall.allowedTCPPorts = [
       alertmanager_port
@@ -137,7 +145,7 @@ in
         "GF_SECURITY_ADMIN_USER" = "admin";
       };
       environmentFiles = [
-        config.sops.secrets."monitoring/grafana/env".path
+        config.sops.templates."monitoring/grafana.env".path
       ];
       volumes = [
         "${grafana_ref_dir}/dashboard-provider.yml:/etc/grafana/provisioning/dashboards/provider.yml:ro"
@@ -147,9 +155,6 @@ in
       ports = [
         "${toString grafana_port}:3000/tcp"
       ];
-      labels = {
-        "compose2nix.settings.sops.secrets" = "monitoring/grafana/env";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=grafana"
