@@ -70,8 +70,6 @@ services:
     cap_add:
       - NET_ADMIN
       - NET_RAW
-    labels:
-      - compose2nix.settings.sops.secrets=media-server/gluetun/env
 
   jellyfin:
     container_name: media-server-jellyfin

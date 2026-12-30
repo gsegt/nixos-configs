@@ -69,7 +69,21 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    sops.secrets."media-server/gluetun/env" = { };
+    sops.secrets = {
+      "media-server/gluetun/wireguard_addresses" = { };
+      "media-server/gluetun/wireguard_preshared_key" = { };
+      "media-server/gluetun/wireguard_private_key" = { };
+    };
+    sops.templates = {
+      "media-server/gluetun.env" = {
+        content = ''
+          WIREGUARD_ADDRESSES=${config.sops.placeholder."media-server/gluetun/wireguard_addresses"}
+          WIREGUARD_PRESHARED_KEY=${config.sops.placeholder."media-server/gluetun/wireguard_preshared_key"}
+          WIREGUARD_PRIVATE_KEY=${config.sops.placeholder."media-server/gluetun/wireguard_private_key"}
+        '';
+        restartUnits = [ "podman-media-server-gluetun.service" ];
+      };
+    };
 
     # Each container unit creates its own folders below (preStart): tmpfiles
     # refuses to create paths owned by another user under volumeDir, which
@@ -247,7 +261,7 @@ in
         "VPN_TYPE" = "wireguard";
       };
       environmentFiles = [
-        config.sops.secrets."media-server/gluetun/env".path
+        config.sops.templates."media-server/gluetun.env".path
       ];
       volumes = [
         "${gluetun_gluetun_dir}:/gluetun:rw"
@@ -255,9 +269,6 @@ in
       ports = [
         "${toString qbittorrent_port}:${toString qbittorrent_port}/tcp"
       ];
-      labels = {
-        "compose2nix.settings.sops.secrets" = "media-server/gluetun/env";
-      };
       log-driver = "journald";
       extraOptions = [
         "--cap-add=NET_ADMIN"
