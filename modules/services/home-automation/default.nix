@@ -54,18 +54,29 @@ in
 
   config = lib.mkIf cfg.enable {
     sops.secrets = {
-      # NTFY_AUTHORIZATION=Bearer <token> (no quotes), see myelectricaldata/README.md
-      "home-automation/home-assistant/env" = {
-        restartUnits = [ "podman-home-automation-home-assistant.service" ];
-      };
+      # All described in myelectricaldata/README.md
+      "home-automation/home-assistant/ntfy_token" = { };
       # Meter number (14 digits)
       "home-automation/linky/pdl" = { };
-      # MED_CLIENT_ID, MED_CLIENT_SECRET and SECRET_KEY, see myelectricaldata/README.md
-      "home-automation/myelectricaldata/env" = {
-        restartUnits = [ "podman-home-automation-myelectricaldata.service" ];
-      };
+      "home-automation/myelectricaldata/client_id" = { };
+      "home-automation/myelectricaldata/client_secret" = { };
+      "home-automation/myelectricaldata/secret_key" = { };
     };
     sops.templates = {
+      "home-automation/home-assistant.env" = {
+        content = ''
+          NTFY_AUTHORIZATION=Bearer ${config.sops.placeholder."home-automation/home-assistant/ntfy_token"}
+        '';
+        restartUnits = [ "podman-home-automation-home-assistant.service" ];
+      };
+      "home-automation/myelectricaldata.env" = {
+        content = ''
+          MED_CLIENT_ID=${config.sops.placeholder."home-automation/myelectricaldata/client_id"}
+          MED_CLIENT_SECRET=${config.sops.placeholder."home-automation/myelectricaldata/client_secret"}
+          SECRET_KEY=${config.sops.placeholder."home-automation/myelectricaldata/secret_key"}
+        '';
+        restartUnits = [ "podman-home-automation-myelectricaldata.service" ];
+      };
       "home-automation/dashboards/energy-costs.yaml" =
         withMeterNumber ./home-assistant/dashboards/energy-costs.yaml;
       "home-automation/packages/energy.yaml" = withMeterNumber ./home-assistant/packages/energy.yaml;
@@ -94,7 +105,7 @@ in
         "TZ" = config.time.timeZone;
       };
       environmentFiles = [
-        config.sops.secrets."home-automation/home-assistant/env".path
+        config.sops.templates."home-automation/home-assistant.env".path
       ];
       volumes = [
         "${home_assistant_config_dir}:/config:rw"
@@ -109,9 +120,6 @@ in
       ports = [
         "${toString home_assistant_port}:8123/tcp"
       ];
-      labels = {
-        "compose2nix.settings.sops.secrets" = "home-automation/home-assistant/env";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=home-assistant"
@@ -161,7 +169,7 @@ in
         "TZ" = config.time.timeZone;
       };
       environmentFiles = [
-        config.sops.secrets."home-automation/myelectricaldata/env".path
+        config.sops.templates."home-automation/myelectricaldata.env".path
       ];
       volumes = [
         "${myelectricaldata_data_dir}:/app/data:rw"
@@ -169,9 +177,6 @@ in
       ports = [
         "127.0.0.1:${toString myelectricaldata_port}:80/tcp"
       ];
-      labels = {
-        "compose2nix.settings.sops.secrets" = "home-automation/myelectricaldata/env";
-      };
       log-driver = "journald";
       extraOptions = [
         "--network-alias=myelectricaldata"

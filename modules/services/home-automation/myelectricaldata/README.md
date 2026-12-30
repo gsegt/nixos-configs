@@ -36,29 +36,26 @@ api-couleur-tempo.fr ──► Tempo sensors ──┐                          
    administrator's profile (Security tab).
 4. ntfy: `nix run nixpkgs#ntfy-sh -- user hash` for a password,
    `nix run nixpkgs#ntfy-sh -- token generate` for a token.
-5. `sops secrets/default.yaml`. Add these keys, without quotes around the values in
-   `env`:
+5. `sops secrets/default.yaml`. Add these keys:
 
    ```yaml
    home-automation:
        home-assistant:
-           env: |
-               NTFY_AUTHORIZATION=Bearer <ntfy token>
+           ntfy_token: "<ntfy token>"
        linky:
            pdl: "<14-digit meter number>"
        myelectricaldata:
-           env: |
-               MED_CLIENT_ID=<client ID>
-               MED_CLIENT_SECRET=<client secret>
-               SECRET_KEY=<output of: nix run nixpkgs#openssl -- rand -hex 32>
+           client_id: "<client ID>"
+           client_secret: "<client secret>"
+           secret_key: "<output of: nix run nixpkgs#openssl -- rand -hex 32>"
    ```
 
-   In `notifications/ntfy/env`, append to the existing comma-separated lists:
+   Under `notifications/ntfy`, append to the existing comma-separated lists:
 
-   ```
-   NTFY_AUTH_USERS=...,home-assistant:<bcrypt hash>:user
-   NTFY_AUTH_ACCESS=...,home-assistant:energy:write-only
-   NTFY_AUTH_TOKENS=...,home-assistant:<ntfy token>:energy
+   ```yaml
+   access: "...,home-assistant:energy:write-only"
+   tokens: "...,home-assistant:<ntfy token>:energy"
+   users: "...,home-assistant:<bcrypt hash>:user"
    ```
 
 6. Deploy, and subscribe to the `energy` topic in the ntfy app (a user who is not

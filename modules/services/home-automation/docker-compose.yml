@@ -25,8 +25,6 @@ services:
       # Same as electricitySubscription in machines/aspire
       ELECTRICITY_SUBSCRIPTION: '{"2024-11-01":13.03,"2025-02-01":13.97,"2025-08-01":15.5,"2026-02-01":15.59,"2026-08-01":15.8}'
       TZ: Europe/Paris
-    labels:
-      - compose2nix.settings.sops.secrets=home-automation/home-assistant/env
     volumes:
       - /media/external/data-vault/services/home-automation/home-assistant/config:/config
       - /etc/nixos/modules/services/home-automation/home-assistant/configuration.yaml:/config/configuration.yaml:ro
@@ -41,8 +39,6 @@ services:
     restart: unless-stopped
     environment:
       TZ: Europe/Paris
-    labels:
-      - compose2nix.settings.sops.secrets=home-automation/myelectricaldata/env
     volumes:
       - /media/external/data-vault/services/home-automation/myelectricaldata/data:/app/data
     ports:
