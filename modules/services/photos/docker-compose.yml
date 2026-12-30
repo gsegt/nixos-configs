@@ -68,4 +68,4 @@ networks:
   default:
     name: *name
 
-# sudo nix run nixpkgs#compose2nix -- -auto_format -write_nix_setup=false -enable_option -inputs modules/services/photos/docker-compose.yml -output modules/services/photos/default-debug.nix --sops_file /etc/nixos/secrets/default.yaml && sudo chown gsegt:gsegt modules/services/photos/default-debug.nix
+# nix run nixpkgs#compose2nix -- -auto_format -write_nix_setup=false -enable_option -inputs modules/services/photos/docker-compose.yml -output modules/services/photos/default-debug.nix
