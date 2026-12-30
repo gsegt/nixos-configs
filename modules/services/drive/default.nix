@@ -47,11 +47,31 @@ in
           && opencloud.environment."COLLABORATION_APP_ADDR" == "https://${office_uri}";
         message = "modules.services.${service}: OC_DOMAIN and EURO_OFFICE_DOMAIN in .env must be ${uri} and ${office_uri}.";
       }
+      {
+        # OpenCloud reuses the SMTP password of the mail module
+        assertion = config.modules.services.mail.enable;
+        message = "modules.services.${service} needs modules.services.mail for its emails.";
+      }
     ];
 
     sops.secrets = {
-      "drive/opencloud/env" = { };
-      "drive/euro-office/env" = { };
+      "drive/euro-office/jwt_secret" = { };
+      "drive/opencloud/admin_password" = { };
+    };
+    sops.templates = {
+      "drive/euro-office.env" = {
+        content = ''
+          JWT_SECRET=${config.sops.placeholder."drive/euro-office/jwt_secret"}
+        '';
+        restartUnits = [ "podman-drive-euro-office.service" ];
+      };
+      "drive/opencloud.env" = {
+        content = ''
+          IDM_ADMIN_PASSWORD=${config.sops.placeholder."drive/opencloud/admin_password"}
+          NOTIFICATIONS_SMTP_PASSWORD=${config.sops.placeholder."mail/msmtp/password"}
+        '';
+        restartUnits = [ "podman-drive-opencloud.service" ];
+      };
     };
 
     # Each container unit creates its own folders below (preStart): tmpfiles
@@ -93,10 +113,10 @@ in
     # Additions to the generated containers
     virtualisation.oci-containers.containers = {
       "drive-euro-office".environmentFiles = [
-        config.sops.secrets."drive/euro-office/env".path
+        config.sops.templates."drive/euro-office.env".path
       ];
       "drive-opencloud".environmentFiles = [
-        config.sops.secrets."drive/opencloud/env".path
+        config.sops.templates."drive/opencloud.env".path
       ];
       "drive-thumbnails" = {
         # Upstream's `read_only`, which compose2nix drops.
